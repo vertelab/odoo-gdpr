@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_gdpr_law_root" name="Law" sequence="90"
+              web_icon="gdpr_law,static/description/icon.png"
+              groups="base.group_user"/>
+    <menuitem id="menu_gdpr_law_article" parent="menu_gdpr_law_root"
+              action="action_gdpr_law_article" sequence="10"/>
+    <menuitem id="menu_gdpr_law_recital" parent="menu_gdpr_law_root"
+              action="action_gdpr_law_recital" sequence="20"/>
+    <menuitem id="menu_gdpr_law_source" parent="menu_gdpr_law_root"
+              action="action_gdpr_law_source" sequence="30"
+              groups="group_gdpr_law_manager"/>
+</odoo>

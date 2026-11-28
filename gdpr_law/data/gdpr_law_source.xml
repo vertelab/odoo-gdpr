@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- The source of record: the EUT publication bundled with gdpr_inventory.
+             The checksum is the SHA-256 of that exact file — computed by
+             scripts/extract_gdpr_pdf.py and recorded here so that
+             action_verify() can prove the corpus still matches it. -->
+        <record id="source_eu_gdpr" model="gdpr.law.source">
+            <field name="name">Regulation (EU) 2016/679 (GDPR)</field>
+            <field name="kind">eu_regulation</field>
+            <field name="publisher">Publications Office</field>
+            <field name="publication_ref">EUT L 119/1, 4.5.2016</field>
+            <field name="celex">32016R0679</field>
+            <field name="language">SV</field>
+            <field name="checksum">8472b72421eaef90b503e416e3181527763db53e61f8694a60c36cb71cf0a7b2</field>
+            <field name="source_file">gdpr_inventory/docs/CELEX_32016R0679_SV_TXT.pdf</field>
+            <field name="valid_from">2016-05-04</field>
+            <field name="note">Authentic EUT publication. Static act: verified, never refetched.</field>
+        </record>
+    </data>
+</odoo>

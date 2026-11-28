@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_gdpr_law_manager" model="res.groups">
+        <field name="name">GDPR Law Manager</field>
+        <field name="category_id" ref="base.module_category_administration"/>
+        <field name="comment">May modify the law corpus. Reading is open to all users.</field>
+    </record>
+</odoo>

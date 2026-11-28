@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gdpr_law_source_user,gdpr.law.source user,model_gdpr_law_source,base.group_user,1,0,0,0
+access_gdpr_law_source_manager,gdpr.law.source manager,model_gdpr_law_source,gdpr_law.group_gdpr_law_manager,1,1,1,1
+access_gdpr_law_article_user,gdpr.law.article user,model_gdpr_law_article,base.group_user,1,0,0,0
+access_gdpr_law_article_manager,gdpr.law.article manager,model_gdpr_law_article,gdpr_law.group_gdpr_law_manager,1,1,1,1
+access_gdpr_law_paragraph_user,gdpr.law.article.paragraph user,model_gdpr_law_article_paragraph,base.group_user,1,0,0,0
+access_gdpr_law_paragraph_manager,gdpr.law.article.paragraph manager,model_gdpr_law_article_paragraph,gdpr_law.group_gdpr_law_manager,1,1,1,1
+access_gdpr_law_point_user,gdpr.law.article.paragraph.point user,model_gdpr_law_article_paragraph_point,base.group_user,1,0,0,0
+access_gdpr_law_point_manager,gdpr.law.article.paragraph.point manager,model_gdpr_law_article_paragraph_point,gdpr_law.group_gdpr_law_manager,1,1,1,1
+access_gdpr_law_recital_user,gdpr.law.recital user,model_gdpr_law_recital,base.group_user,1,0,0,0
+access_gdpr_law_recital_manager,gdpr.law.recital manager,model_gdpr_law_recital,gdpr_law.group_gdpr_law_manager,1,1,1,1
+access_gdpr_law_recital_link_user,gdpr.law.recital.link user,model_gdpr_law_recital_link,base.group_user,1,0,0,0
+access_gdpr_law_recital_link_manager,gdpr.law.recital.link manager,model_gdpr_law_recital_link,gdpr_law.group_gdpr_law_manager,1,1,1,1

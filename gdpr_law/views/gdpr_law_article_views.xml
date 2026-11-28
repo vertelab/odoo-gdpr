@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gdpr_law_article_list" model="ir.ui.view">
+        <field name="name">gdpr.law.article.list</field>
+        <field name="model">gdpr.law.article</field>
+        <field name="arch" type="xml">
+            <list string="Articles">
+                <field name="article_no" width="60"/>
+                <field name="heading"/>
+                <field name="chapter"/>
+                <field name="source_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gdpr_law_article_form" model="ir.ui.view">
+        <field name="name">gdpr.law.article.form</field>
+        <field name="model">gdpr.law.article</field>
+        <field name="arch" type="xml">
+            <form string="Article">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="article_no" class="oe_inline" readonly="1"/>
+                            <field name="heading" class="oe_inline"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="chapter" readonly="1"/>
+                            <field name="source_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="valid_from" readonly="1"/>
+                            <field name="valid_to" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Paragraphs" name="paragraphs">
+                            <field name="paragraph_ids" readonly="1">
+                                <list>
+                                    <field name="paragraph_no" width="60"/>
+                                    <field name="text"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Recitals" name="recitals">
+                            <field name="recital_link_ids" readonly="1">
+                                <list>
+                                    <field name="recital_id"/>
+                                    <field name="state"/>
+                                    <field name="origin"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gdpr_law_article_search" model="ir.ui.view">
+        <field name="name">gdpr.law.article.search</field>
+        <field name="model">gdpr.law.article</field>
+        <field name="arch" type="xml">
+            <search string="Articles">
+                <field name="article_no"/>
+                <field name="heading"/>
+                <field name="chapter"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_chapter" string="Chapter" context="{'group_by': 'chapter'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gdpr_law_article" model="ir.actions.act_window">
+        <field name="name">Articles</field>
+        <field name="res_model">gdpr.law.article</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gdpr_law_article_search"/>
+    </record>
+</odoo>

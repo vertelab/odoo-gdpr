@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gdpr_law_recital_list" model="ir.ui.view">
+        <field name="name">gdpr.law.recital.list</field>
+        <field name="model">gdpr.law.recital</field>
+        <field name="arch" type="xml">
+            <list string="Recitals">
+                <field name="recital_no" width="60"/>
+                <field name="text"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gdpr_law_recital_form" model="ir.ui.view">
+        <field name="name">gdpr.law.recital.form</field>
+        <field name="model">gdpr.law.recital</field>
+        <field name="arch" type="xml">
+            <form string="Recital">
+                <sheet>
+                    <group>
+                        <field name="recital_no" readonly="1"/>
+                        <field name="source_id" readonly="1"/>
+                    </group>
+                    <field name="text" readonly="1"/>
+                    <field name="link_ids">
+                        <list editable="bottom">
+                            <field name="article_id"/>
+                            <field name="state"/>
+                            <field name="origin"/>
+                            <button name="action_confirm" type="object" string="Confirm" icon="fa-check"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gdpr_law_recital_search" model="ir.ui.view">
+        <field name="name">gdpr.law.recital.search</field>
+        <field name="model">gdpr.law.recital</field>
+        <field name="arch" type="xml">
+            <search string="Recitals">
+                <field name="recital_no"/>
+                <field name="text"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gdpr_law_recital" model="ir.actions.act_window">
+        <field name="name">Recitals</field>
+        <field name="res_model">gdpr.law.recital</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gdpr_law_recital_search"/>
+    </record>
+</odoo>
