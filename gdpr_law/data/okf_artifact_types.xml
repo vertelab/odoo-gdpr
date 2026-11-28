@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Artifact type for the GDPR law bridge (task 4.2, okf-mixin D12).
+
+             `bridge_module` points at gdpr_law, so the taxonomy can be
+             traced back to ONE bridge. `kind` is knowledge: a regulation is
+             a curated artifact whose freshness follows its source, not a
+             dynamically learned memory.
+
+             `personal_data` is false in the contract: the corpus is the
+             regulation itself, not a record about a person. The flag is
+             carried in `okf_contract` because that is where an artifact
+             type states the terms its concepts are indexed under — the same
+             place `stale_policy` and `retention_purpose` live. A law is not
+             derived from anyone's data, so it must never be swept by the
+             personal-data lifecycle rules.
+
+             `stale_policy` is `source`: the concept follows the article.
+             `stale_ttl_days` is 0 because the act has no refresh interval —
+             the corpus is verified against its source checksum, not polled
+             (design D1). -->
+        <record id="artifact_type_gdpr_law_article" model="ai.artifact.type">
+            <field name="name">gdpr_law_article</field>
+            <field name="kind">knowledge</field>
+            <field name="bridge_module">gdpr_law</field>
+            <field name="model_id" ref="gdpr_law.model_gdpr_law_article"/>
+            <field name="okf_contract" eval="{'generated_by': 'process', 'stale_policy': 'source', 'stale_ttl_days': 0, 'retention_purpose': 'none', 'retention_days': 0, 'personal_data': False}"/>
+        </record>
+    </data>
+</odoo>

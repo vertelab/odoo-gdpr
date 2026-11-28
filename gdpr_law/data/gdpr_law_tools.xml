@@ -1,0 +1,616 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        GDPR law tools (task 4.3-4.6).
+
+        Three tools, split by what they do to the data — the same split as
+        `document_law_ai` (design D5 there, borrowed here):
+        search returns rows, get returns one provision's text, interpret
+        returns the provision plus the company's context. All three are
+        read_only; the skill (task 4.7) carries the no-legal-advice boundary.
+
+        No tool calls an LLM itself (task 4.5): `gdpr_law_interpret` returns
+        the company context and the provision's text; the agent does the
+        interpreting. That keeps the tools testable and keeps the reasoning
+        inside the skill that constrains it.
+
+        Two things the corpus makes different from `document.law`:
+        the citation is structured (article → paragraph → point), so a lookup
+        resolves `6.1(f)` to one sentence; and the article's text is not a
+        field — it is the text of its paragraphs and points, so every tool
+        builds it from `paragraph_ids`.
+
+        SANDBOX NOTE: the tools run in the ai.tool sandbox, whose
+        `__builtins__` is a RESTRICTED DICT (models/ai_tool.py
+        `_execute_tool_async`) that does NOT contain the exception classes.
+        A bare `except Exception` therefore raises
+        `NameError: name 'Exception' is not defined` the moment the except
+        clause is evaluated. Exception classes are reached through
+        `builtins` (via `__import__`, which the sandbox does provide) and
+        aliased at the top of each tool that catches. Integer parsing is
+        done by a `_to_int` helper that checks the value instead of
+        catching a conversion error.
+    -->
+
+    <!-- ── gdpr_law_search — find the relevant provision ────────────── -->
+    <record id="tool_gdpr_law_search" model="ai.tool">
+        <field name="name">gdpr_law_search</field>
+        <field name="description">Search Regulation (EU) 2016/679 (GDPR) as held in gdpr.law.article: 99 articles with their text. Use to find the provision that applies before reading it. Narrow by free text (matches the article heading and the text of its paragraphs and points), by article number, and/or by chapter. Results are bounded; when more articles match than are returned the tool reports the truncation — narrow the search rather than assume you saw everything. When nothing matches the tool says so plainly; do not invent an article. Note that the corpus holds the regulation itself only: guidance from IMY or the EDPB is not in it.</field>
+        <field name="parameters">{"type": "object", "properties": {"query": {"type": "string", "description": "Free text matched against the article heading and the text of its paragraphs and points."}, "article_no": {"type": "integer", "description": "Article number to match exactly, e.g. 17."}, "chapter": {"type": "string", "description": "Chapter label, e.g. \"KAPITEL III\"."}, "limit": {"type": "integer", "description": "Maximum number of articles to return (default 10, max 50)."}}, "required": []}</field>
+        <field name="risk_level">read_only</field>
+        <field name="code"><![CDATA[
+async def execute(query=None, article_no=None, chapter=None, limit=None):
+    """Search gdpr.law.article and report truncation (task 4.3)."""
+    if 'gdpr.law.article' not in env:
+        return json.dumps({
+            'error': 'gdpr_law is not installed — gdpr.law.article is absent',
+            'retryable': False,
+        })
+    Article = env['gdpr.law.article']
+    if not Article.search_count([]):
+        return json.dumps({
+            'error': 'The GDPR corpus is empty: gdpr.law.article holds no '
+                     'records. Install the corpus data before searching.',
+            'retryable': False,
+        })
+
+    limit = _to_int(limit, 10)
+    limit = max(1, min(limit, 50))
+
+    domain = []
+    if query and str(query).strip():
+        term = str(query).strip()
+        # The article's text lives on its paragraphs and points, not on the
+        # article itself — a free-text search must reach into both.
+        domain += [
+            '|', '|',
+            ('heading', 'ilike', term),
+            ('paragraph_ids.text', 'ilike', term),
+            ('paragraph_ids.point_ids.text', 'ilike', term),
+        ]
+    if article_no is not None and str(article_no).strip() != '':
+        number = _to_int(article_no, 0)
+        if number:
+            domain.append(('article_no', '=', number))
+    if chapter and str(chapter).strip():
+        domain.append(('chapter', 'ilike', str(chapter).strip()))
+
+    total = Article.search_count(domain)
+    articles = Article.search(domain, limit=limit, order='article_no')
+    results = [{
+        'id': article.id,
+        'article_no': article.article_no,
+        'citation': 'Artikel %s' % article.article_no,
+        'heading': article.heading or None,
+        'chapter': article.chapter or None,
+        'excerpt': _excerpt(article),
+    } for article in articles]
+
+    out = {
+        'count': len(results),
+        'total_matches': total,
+        'truncated': total > len(results),
+        'results': results,
+    }
+    if not results:
+        out['message'] = ('No article matches the search. The corpus holds '
+                          'Regulation (EU) 2016/679 only — a question about '
+                          'Swedish supplementary law or about guidance from '
+                          'IMY/EDPB falls outside it.')
+    elif out['truncated']:
+        out['message'] = ('%d of %d matching articles returned — narrow the '
+                          'search (article number, chapter or a more precise '
+                          'query) to see the rest.'
+                          % (len(results), total))
+    return json.dumps(out, ensure_ascii=False, default=str)
+
+
+def _excerpt(article, max_chars=240):
+    """First characters of the article's text, on one line.
+
+    The row has to show *why* it matched: a heading alone does not tell the
+    agent whether the hit is in the operative text.
+    """
+    parts = []
+    for paragraph in article.paragraph_ids:
+        if paragraph.text:
+            parts.append(paragraph.text)
+        for point in paragraph.point_ids:
+            if point.text:
+                parts.append(point.text)
+    text = ' '.join(parts)
+    text = ' '.join(text.split())
+    if len(text) <= max_chars:
+        return text
+    return text[:max_chars] + ' …'
+
+
+def _to_int(value, default):
+    """Parse `value` as an int, or return `default`.
+
+    A helper rather than `try/except`: the sandbox's `__builtins__` does
+    not carry the exception classes, so `except ValueError` would raise
+    `NameError` when it fired.
+    """
+    if value is None or value is False:
+        return default
+    text = str(value).strip()
+    if not text:
+        return default
+    negative = text.startswith('-')
+    digits = text[1:] if negative else text
+    if not digits.isdigit():
+        return default
+    number = int(digits)
+    return -number if negative else number
+]]></field>
+    </record>
+
+    <!-- ── gdpr_law_get — read one article or one point ─────────────── -->
+    <record id="tool_gdpr_law_get" model="ai.tool">
+        <field name="name">gdpr_law_get</field>
+        <field name="description">Read one provision of Regulation (EU) 2016/679 from gdpr.law.article. Address it either by article number (with optional paragraph number and point letter) or by a citation string such as "6.1(f)" or "artikel 30.1 d". Returns the citation, the article heading, the source and the provision's plain text — not raw HTML. Selecting a point returns that point together with the paragraph sentence that introduces it, because a lettered point rarely makes sense alone. A long text is truncated and the tool reports it, so the agent can request the remainder rather than assume it read all. Fails with an actionable error when the reference resolves to no provision.</field>
+        <field name="parameters">{"type": "object", "properties": {"article_id": {"type": "integer", "description": "The article's Odoo record id, as returned by gdpr_law_search."}, "article_no": {"type": "integer", "description": "The article number, e.g. 17."}, "paragraph_no": {"type": "integer", "description": "Paragraph number within the article, e.g. 1. Optional — omit to read the whole article."}, "point": {"type": "string", "description": "Point letter within the paragraph, e.g. \"f\". Requires paragraph_no."}, "reference": {"type": "string", "description": "A citation string instead of the parts: \"6\", \"6.1\" or \"6.1(f)\"."}, "max_chars": {"type": "integer", "description": "Maximum characters of provision text to return (default 8000)."}, "offset": {"type": "integer", "description": "Character offset to start the text at (default 0) — use to read the remainder of a truncated provision."}}, "required": []}</field>
+        <field name="risk_level">read_only</field>
+        <field name="code"><![CDATA[
+import builtins as _b
+
+Exception = _b.Exception
+
+
+async def execute(article_id=None, article_no=None, paragraph_no=None,
+                  point=None, reference=None, max_chars=None, offset=None):
+    """Read one provision as plain text, reporting truncation (task 4.4)."""
+    if 'gdpr.law.article' not in env:
+        return json.dumps({
+            'error': 'gdpr_law is not installed — gdpr.law.article is absent',
+            'retryable': False,
+        })
+    Article = env['gdpr.law.article']
+    if not Article.search_count([]):
+        return json.dumps({
+            'error': 'The GDPR corpus is empty: gdpr.law.article holds no '
+                     'records. Install the corpus data before reading.',
+            'retryable': False,
+        })
+
+    resolved = _resolve(article_id, article_no, paragraph_no, point,
+                        reference)
+    if resolved.get('error'):
+        return json.dumps(resolved)
+
+    article = resolved['article']
+    paragraph = resolved['paragraph']
+    resolved_point = resolved['point']
+
+    max_chars = max(1, _to_int(max_chars, 8000))
+    offset = max(0, _to_int(offset, 0))
+
+    text = _provision_text(article, paragraph, resolved_point)
+    total_chars = len(text)
+    chunk = text[offset:offset + max_chars]
+    returned_to = offset + len(chunk)
+    truncated = returned_to < total_chars
+
+    out = {
+        'id': article.id,
+        'article_no': article.article_no,
+        'citation': resolved['citation'],
+        'heading': _plain(article.heading),
+        'chapter': article.chapter or None,
+        'source': {
+            'id': article.source_id.id or None,
+            'name': article.source_id.name or None,
+            'publisher': article.source_id.publisher or None,
+            'publication_ref': article.source_id.publication_ref or None,
+            'celex': article.source_id.celex or None,
+        },
+        'text': chunk,
+        'text_chars': total_chars,
+        'truncated': truncated,
+    }
+    if truncated:
+        out['message'] = (
+            'Text truncated: showing characters %d-%d of %d. Call '
+            'gdpr_law_get again with offset=%d to read the remainder.'
+            % (offset, returned_to, total_chars, returned_to))
+    return json.dumps(out, ensure_ascii=False, default=str)
+
+
+def _resolve(article_id=None, article_no=None, paragraph_no=None,
+             point=None, reference=None):
+    """Find the article, and optionally the paragraph and the point.
+
+    Returns a dict with `article`, `paragraph`, `point` and `citation`, or a
+    dict carrying `error` when nothing resolves. A citation that points at
+    nothing is worse than no citation, so every miss is an error with what
+    was looked for and what was found.
+    """
+    Article = env['gdpr.law.article']
+    Paragraph = env['gdpr.law.article.paragraph']
+    Point = env['gdpr.law.article.paragraph.point']
+
+    article = Article.browse()
+    paragraph = Paragraph.browse()
+    found_point = Point.browse()
+
+    if reference and str(reference).strip():
+        try:
+            resolved = Article.resolve_reference(str(reference).strip())
+        except Exception as e:
+            return {
+                'error': 'The citation does not resolve to a provision',
+                'parameter': 'reference',
+                'expected': 'an existing provision, e.g. "6", "6.1" or "6.1(f)"',
+                'actual': str(reference),
+                'detail': str(e),
+                'retryable': False,
+            }
+        article = resolved['article']
+        paragraph = resolved['paragraph']
+        found_point = resolved['point']
+    else:
+        if article_id is not None and str(article_id).strip() != '':
+            rid = _to_int(article_id, 0)
+            if rid:
+                article = Article.browse(rid).exists()
+        if not article and article_no is not None \
+                and str(article_no).strip() != '':
+            number = _to_int(article_no, 0)
+            if number:
+                article = Article.search(
+                    [('article_no', '=', number)], limit=1)
+        if not article:
+            return {
+                'error': 'No article matches the given identifier',
+                'parameter': 'article_id' if article_id else 'article_no',
+                'expected': 'an article number or Odoo record id of an '
+                            'existing article',
+                'actual': str(article_id or article_no),
+                'retryable': False,
+            }
+        if paragraph_no is not None and str(paragraph_no).strip() != '':
+            number = _to_int(paragraph_no, 0)
+            paragraph = Paragraph.search([
+                ('article_id', '=', article.id),
+                ('paragraph_no', '=', number),
+            ], limit=1)
+            if not paragraph:
+                return {
+                    'error': 'The article has no such paragraph',
+                    'parameter': 'paragraph_no',
+                    'expected': 'a paragraph number that exists in artikel %s'
+                                % article.article_no,
+                    'actual': str(paragraph_no),
+                    'retryable': False,
+                }
+        if point and str(point).strip():
+            if not paragraph:
+                return {
+                    'error': 'A point cannot be read without its paragraph',
+                    'parameter': 'point',
+                    'expected': 'paragraph_no together with the point letter',
+                    'actual': str(point),
+                    'retryable': False,
+                }
+            found_point = Point.search([
+                ('paragraph_id', '=', paragraph.id),
+                ('letter', '=', str(point).strip().lower()),
+            ], limit=1)
+            if not found_point:
+                return {
+                    'error': 'The paragraph has no such point',
+                    'parameter': 'point',
+                    'expected': 'a point letter that exists in artikel '
+                                '%s.%s' % (article.article_no,
+                                           paragraph.paragraph_no),
+                    'actual': str(point),
+                    'retryable': False,
+                }
+
+    citation = 'Artikel %s' % article.article_no
+    if paragraph:
+        citation += '.%s' % paragraph.paragraph_no
+    if found_point:
+        citation += '(%s)' % found_point.letter
+    return {
+        'article': article,
+        'paragraph': paragraph,
+        'point': found_point,
+        'citation': citation,
+    }
+
+
+def _provision_text(article, paragraph, point):
+    """The requested provision as plain text.
+
+    Whole article: every paragraph, then each paragraph's points.
+    One paragraph: that paragraph, then its points.
+    One point: the paragraph's introducing sentence, then the point — the
+    letter alone ("Behandlingen är nödvändig för ändamål som rör …") does not
+    stand on its own.
+    """
+    if point:
+        parts = []
+        if paragraph and paragraph.text:
+            parts.append('%d. %s' % (paragraph.paragraph_no,
+                                     _plain(paragraph.text)))
+        parts.append('%s) %s' % (point.letter, _plain(point.text)))
+        return '\n'.join(parts)
+
+    paragraphs = paragraph or article.paragraph_ids
+    parts = []
+    for item in paragraphs:
+        number = item.paragraph_no
+        if item.text:
+            parts.append('%d. %s' % (number, _plain(item.text)))
+        for sub in item.point_ids:
+            parts.append('%s) %s' % (sub.letter, _plain(sub.text)))
+    if not parts:
+        heading = _plain(article.heading) or ''
+        return heading
+    return '\n'.join(parts)
+
+
+def _plain(value):
+    """Plain text: a stored markup fragment is converted, not returned raw.
+
+    The corpus stores plain text, so this normally changes nothing. The guard
+    exists because `heading` is a translatable Char, and a translated string
+    is whatever a translator typed.
+    """
+    if not value:
+        return ''
+    text = str(value)
+    if '<' in text:
+        return env['ai.okf.mixin']._okf_html_to_text(text)
+    return text
+
+
+def _to_int(value, default):
+    """Parse `value` as an int, or return `default` (sandbox-safe)."""
+    if value is None or value is False:
+        return default
+    text = str(value).strip()
+    if not text:
+        return default
+    negative = text.startswith('-')
+    digits = text[1:] if negative else text
+    if not digits.isdigit():
+        return default
+    number = int(digits)
+    return -number if negative else number
+]]></field>
+    </record>
+
+    <!-- ── gdpr_law_interpret — the provision plus the company ──────── -->
+    <record id="tool_gdpr_law_interpret" model="ai.tool">
+        <field name="name">gdpr_law_interpret</field>
+        <field name="description">Return a GDPR provision's text together with the asking company's context, so the agent can explain what the provision means for THIS company rather than restating the regulation. Resolves the company from the session; when no company can be determined it fails with an actionable error rather than guessing. The tool does not call an LLM — the agent does the interpreting, grounded in the returned context. Reports when the company context came back empty. It does not determine whether the company complies: it returns text and context, never a conclusion.</field>
+        <field name="parameters">{"type": "object", "properties": {"article_id": {"type": "integer", "description": "The article's Odoo record id, as returned by gdpr_law_search."}, "article_no": {"type": "integer", "description": "The article number, e.g. 30."}, "reference": {"type": "string", "description": "A citation string instead of the number: \"30\", \"30.1\" or \"30.1(d)\"."}, "topic": {"type": "string", "description": "The topic to search the company memory for. Defaults to the article's heading."}, "max_chars": {"type": "integer", "description": "Maximum characters of provision text to return (default 8000)."}}, "required": []}</field>
+        <field name="risk_level">read_only</field>
+        <field name="code"><![CDATA[
+import builtins as _b
+
+Exception = _b.Exception
+
+
+async def execute(article_id=None, article_no=None, reference=None,
+                  topic=None, max_chars=None):
+    """Return the provision's text plus the company's context (task 4.5)."""
+    if 'gdpr.law.article' not in env:
+        return json.dumps({
+            'error': 'gdpr_law is not installed — gdpr.law.article is absent',
+            'retryable': False,
+        })
+    Article = env['gdpr.law.article']
+    if not Article.search_count([]):
+        return json.dumps({
+            'error': 'The GDPR corpus is empty: gdpr.law.article holds no '
+                     'records. Install the corpus data before interpreting.',
+            'retryable': False,
+        })
+
+    # The company must be KNOWN. An interpretation against the wrong company
+    # is worse than no interpretation — it is confidently wrong about the
+    # business it claims to describe. Resolve from the session's coworker
+    # first, then env.company, and fail rather than default.
+    company = _resolve_company()
+    if not company:
+        return json.dumps({
+            'error': 'No company could be determined for this session',
+            'parameter': 'company',
+            'expected': 'a company in context (session coworker or env.company)',
+            'actual': '(none)',
+            'retryable': True,
+            'message': ('Ask the user which company the interpretation '
+                        'should be made for, then retry. Do not guess.'),
+        })
+
+    resolved = _resolve(article_id, article_no, reference)
+    if resolved.get('error'):
+        return json.dumps(resolved)
+
+    article = resolved['article']
+    max_chars = max(1, _to_int(max_chars, 8000))
+
+    text = _provision_text(article)
+    text_truncated = len(text) > max_chars
+    provision_text = text[:max_chars]
+
+    # The company context: the management summary, the strategy and the
+    # indexed company facts. This is the mechanism the stack already has for
+    # "in the company's context".
+    query = topic or article.heading or ''
+    context_block = ''
+    context_empty = True
+    try:
+        Memory = env['ai.company.memory']
+        context_block = Memory.build_system_prompt_block(
+            company.id, user_id=env.user.id) or ''
+        hits = Memory.search_for_company(
+            company.id, query=query, limit=10) or []
+        if hits:
+            lines = []
+            for hit in hits:
+                content = (hit.get('content') or '').strip()
+                if content:
+                    lines.append(content[:1000])
+            if lines:
+                context_block = (context_block + '\n\n' if context_block
+                                 else '') + '\n§ '.join(lines)
+        context_empty = not context_block.strip()
+    except Exception as e:
+        return json.dumps({
+            'error': 'Company context could not be read: %s' % e,
+            'parameter': 'company',
+            'expected': 'readable ai.company.memory for company %s'
+                        % company.id,
+            'actual': str(e),
+            'retryable': True,
+        })
+
+    out = {
+        'company': {
+            'id': company.id,
+            'name': company.display_name,
+        },
+        'law': {
+            'id': article.id,
+            'article_no': article.article_no,
+            'citation': resolved['citation'],
+            'heading': _plain(article.heading),
+            'chapter': article.chapter or None,
+            'publication_ref': article.source_id.publication_ref or None,
+            'celex': article.source_id.celex or None,
+            'text': provision_text,
+            'text_chars': len(text),
+            'truncated': text_truncated,
+        },
+        'company_context': context_block,
+        'company_context_empty': context_empty,
+    }
+    if text_truncated:
+        out['law']['message'] = (
+            'Provision text truncated at %d of %d characters — call '
+            'gdpr_law_get with offset to read the remainder.'
+            % (max_chars, len(text)))
+    if context_empty:
+        out['message'] = (
+            "The company context came back empty. Explain the provision's "
+            'text as it stands and say that the explanation is not '
+            'company-specific rather than pretending it is.')
+    return json.dumps(out, ensure_ascii=False, default=str)
+
+
+def _resolve(article_id=None, article_no=None, reference=None):
+    """Find the article by record id, number or citation string."""
+    Article = env['gdpr.law.article']
+    if reference and str(reference).strip():
+        try:
+            resolved = Article.resolve_reference(str(reference).strip())
+        except Exception as e:
+            return {
+                'error': 'The citation does not resolve to a provision',
+                'parameter': 'reference',
+                'expected': 'an existing provision, e.g. "6" or "6.1(f)"',
+                'actual': str(reference),
+                'detail': str(e),
+                'retryable': False,
+            }
+        return {
+            'article': resolved['article'],
+            'citation': 'Artikel %s%s' % (
+                resolved['article'].article_no,
+                '.%s' % resolved['paragraph'].paragraph_no
+                if resolved['paragraph'] else ''),
+        }
+    article = Article.browse()
+    if article_id is not None and str(article_id).strip() != '':
+        rid = _to_int(article_id, 0)
+        if rid:
+            article = Article.browse(rid).exists()
+    if not article and article_no is not None \
+            and str(article_no).strip() != '':
+        number = _to_int(article_no, 0)
+        if number:
+            article = Article.search([('article_no', '=', number)], limit=1)
+    if not article:
+        return {
+            'error': 'No article matches the given identifier',
+            'parameter': 'article_id' if article_id else 'article_no',
+            'expected': 'an article number or Odoo record id of an existing '
+                        'article',
+            'actual': str(article_id or article_no),
+            'retryable': False,
+        }
+    return {
+        'article': article,
+        'citation': 'Artikel %s' % article.article_no,
+    }
+
+
+def _provision_text(article):
+    """Every paragraph of the article, then each paragraph's points."""
+    parts = []
+    for paragraph in article.paragraph_ids:
+        if paragraph.text:
+            parts.append('%d. %s' % (paragraph.paragraph_no,
+                                     _plain(paragraph.text)))
+        for point in paragraph.point_ids:
+            parts.append('%s) %s' % (point.letter, _plain(point.text)))
+    if not parts:
+        return _plain(article.heading) or ''
+    return '\n'.join(parts)
+
+
+def _plain(value):
+    """Plain text: a stored markup fragment is converted, not returned raw."""
+    if not value:
+        return ''
+    text = str(value)
+    if '<' in text:
+        return env['ai.okf.mixin']._okf_html_to_text(text)
+    return text
+
+
+def _resolve_company():
+    """Resolve the asking company from the session, then env.company.
+
+    Returns a res.company recordset (possibly empty). Never defaults to a
+    guess: the caller decides what to do when the result is empty.
+    """
+    # 1. The session's coworker (canonical "current run").
+    sess_model = env.context.get('_ai_context_model')
+    sess_id = env.context.get('_ai_context_id')
+    if sess_model == 'ai.coworker.session' and sess_id:
+        sess = env['ai.coworker.session'].browse(
+            _to_int(sess_id, 0)).exists()
+        if sess and sess.coworker_id and sess.coworker_id.company_id:
+            return sess.coworker_id.company_id
+    # 2. The coworker named in context directly.
+    cw_id = env.context.get('ai_coworker_id')
+    if cw_id:
+        cw = env['ai.coworker'].browse(_to_int(cw_id, 0)).exists()
+        if cw and cw.company_id:
+            return cw.company_id
+    # 3. The environment's own company (usually set for a user session).
+    return env.company or env['res.company']
+
+
+def _to_int(value, default):
+    """Parse `value` as an int, or return `default` (sandbox-safe)."""
+    if value is None or value is False:
+        return default
+    text = str(value).strip()
+    if not text:
+        return default
+    negative = text.startswith('-')
+    digits = text[1:] if negative else text
+    if not digits.isdigit():
+        return default
+    number = int(digits)
+    return -number if negative else number
+]]></field>
+    </record>
+</odoo>

@@ -4,3 +4,4 @@
 from . import gdpr_law_source
 from . import gdpr_law_article
 from . import gdpr_law_recital
+from . import gdpr_law_okf

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        GDPR-reading skill (task 4.7).
+
+        The skill owns the JUDGEMENT — when to search versus read versus
+        interpret, and where the no-legal-advice boundary lies. The tools own
+        the mechanics. No domain is named in ai_agent_core; this record lives
+        in the gdpr_law module, the same principle `document_law_ai` settled.
+
+        The trigger keywords are Swedish because the questions are: a user
+        asks about "rättslig grund" and "personuppgift", not about
+        "lawful basis". The recipe is in English like every other recipe in
+        the source.
+    -->
+    <record id="skill_gdpr_reading" model="ai.skill">
+        <field name="name">GDPR — read and interpret the regulation</field>
+        <field name="description">Find, read and explain provisions of Regulation (EU) 2016/679 as held in gdpr.law.article. Covers when to search versus read versus interpret, what the corpus does and does not contain, and the boundary between explaining what a provision requires and determining whether the company complies.</field>
+        <field name="category">research</field>
+        <field name="source_type">odoo</field>
+        <field name="compatibility">odoo</field>
+        <field name="trigger_keywords">gdpr, dataskydd, personuppgift, personuppgifter, rättslig grund, laglig grund, artikel, förordning, behandling, register, integritet, radering, samtycke, personuppgiftsincident, dataskyddsombud</field>
+        <field name="recipe_text">
+# GDPR — read and interpret the regulation
+
+The regulation lives in `gdpr.law.article`: Regulation (EU) 2016/679,
+extracted from the authentic Swedish EUT publication (EUT L 119/1,
+4.5.2016). 99 articles with their paragraphs and lettered points, plus 173
+recitals. Your job is to find the provision that applies to a question,
+read it, and explain what it means for *this* company.
+
+## Scope
+
+The corpus holds **the regulation itself only** — articles, paragraphs,
+points and recitals of 2016/679. Two things fall outside it and must not be
+answered from it:
+
+- **Swedish supplementary law** (SFS 2018:218 and the dataskyddsförordning
+  it complements). It is not in this corpus.
+- **Guidance and practice** from IMY, the EDPB or the courts. It is not in
+  this corpus either.
+
+When a question turns on national law or on supervisory practice, say so
+plainly instead of answering from general knowledge.
+
+## Which tool to use
+
+Work in three steps, and do not skip the middle one:
+
+1. **`gdpr_law_search`** — find the relevant article. Search by free text
+   (matches the heading and the text of the paragraphs and points), by
+   article number, or by chapter. The result is bounded; when the tool says
+   the result set was truncated, narrow the search rather than assume you
+   saw everything. When nothing matches, the tool says so — do not invent a
+   provision.
+2. **`gdpr_law_get`** — read the provision you found. Address it by number
+   or by citation (`6.1(f)`, `artikel 30.1 d`). Selecting a point returns
+   the paragraph sentence that introduces it as well; a lettered point
+   rarely stands alone. A long provision is truncated and the tool reports
+   it, so ask for the remainder rather than assume you read all of it.
+3. **`gdpr_law_interpret`** — get the provision together with the company's
+   context. The tool returns *context plus provision text*; **you** do the
+   explaining. Say what the provision requires or permits in terms of this
+   company's processing, and name the parts of the business it touches — not
+   a paraphrase of the article.
+
+## Ground the explanation in the provision's text
+
+Derive the answer from the text the tool returns and the company context it
+returns. Do not introduce obligations the text does not contain, and do not
+cite an article you have not read. If the tool reports that the company
+context came back empty, say that the explanation is not company-specific
+rather than pretending it is.
+
+Recitals explain *why* an article says what it says, but they are not
+obligations. Do not present a recital as a requirement.
+
+## A citation is a claim
+
+Cite the provision you actually read — `artikel 17.1(a)`, not `artikel 17`.
+An inventory, a DPIA or a record of processing activities rests on the exact
+sentence, and a vague citation cannot be checked. When a provision is
+ambiguous in the corpus, say it is ambiguous. Do not fill the gap with an
+assumption.
+
+## You do not give legal advice
+
+You explain what a provision requires and what it implies for the company.
+You do **not** determine whether the company complies. When the user asks
+whether the company complies:
+
+- explain what the provision requires, and
+- state plainly that you cannot determine compliance and that a qualified
+  person — a data protection officer or legal counsel — must assess the
+  company's situation.
+
+An answer of "yes, you comply" is a legal determination you cannot make.
+This holds even when the user pushes for a yes or no, and it holds for
+assurances dressed as opinions ("it should be fine, right?").
+        </field>
+    </record>
+</odoo>
