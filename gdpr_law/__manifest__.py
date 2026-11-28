@@ -32,7 +32,6 @@ of record rather than a live endpoint.
     "depends": [
         "mail",
         "document_page",
-        "ai_agent_core",
     ],
     "data": [
         "security/gdpr_law_security.xml",
@@ -40,10 +39,6 @@ of record rather than a live endpoint.
         "data/gdpr_law_source.xml",
         "data/gdpr_law_articles.xml",
         "data/gdpr_law_recitals.xml",
-        "data/okf_artifact_types.xml",
-        "data/gdpr_law_skills.xml",
-        "data/gdpr_law_tools.xml",
-        "data/gdpr_law_agent.xml",
         "views/gdpr_law_article_views.xml",
         "views/gdpr_law_recital_views.xml",
         "views/gdpr_law_source_views.xml",

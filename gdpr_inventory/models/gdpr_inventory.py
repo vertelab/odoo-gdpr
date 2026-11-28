@@ -75,6 +75,7 @@ class gdpr_inventory(models.Model):
     purpose_id = fields.Many2one(comodel_name="gdpr.lawsection", string="Purpose / Legal basis", tracking=True, help="The legal basis this processing activity relies on. Carried in the context as 'gdpr_purpose_id' so drill-downs and the purpose indicator stay scoped to the same purpose.")
     lawsection_desc = fields.Html(string="Law section Explanation", tracking=True,translate=True)
     lawsection_id = fields.Many2one(comodel_name="gdpr.lawsection", string="Law Section", required=True, tracking=True)
+    lawsection_ref = fields.Char(related='lawsection_id.article_ref', string='Article reference')
     lawsection_description = fields.Html(related='lawsection_id.description', readonly=True, tracking=True)
     consent = fields.Boolean(related='lawsection_id.consent', tracking=True)
 
@@ -283,6 +284,26 @@ class gdpr_inventory(models.Model):
             domain.append(('id', 'in', gdpr_o_ids))
         _logger.debug('restrict_objects domain: %s' % domain)
         return self.env['gdpr.object'].search(domain)
+
+    def action_open_lawsection_article(self):
+        """Open the provision the chosen basis rests on.
+
+        The whole point of the bridge: an officer who picks a basis must be
+        able to read what it actually requires without leaving the system, and
+        without trusting a summary. Opens the stored corpus article.
+        """
+        self.ensure_one()
+        article = self.lawsection_id.law_article_id
+        if not article:
+            return False
+        return {
+            'type': 'ir.actions.act_window',
+            'name': article.display_label,
+            'res_model': 'gdpr.law.article',
+            'res_id': article.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
 
     def _log_restriction(self):
         """Write the gdpr.log entry for a restriction, before the restriction runs."""

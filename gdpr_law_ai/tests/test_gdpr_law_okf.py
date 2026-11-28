@@ -26,7 +26,7 @@ from unittest.mock import patch
 
 from odoo.tests import common, tagged
 
-from odoo.addons.gdpr_law.models.gdpr_law_okf import (
+from odoo.addons.gdpr_law_ai.models.gdpr_law_okf import (
     AGENT_XMLID, COWORKER_XMLID)
 
 

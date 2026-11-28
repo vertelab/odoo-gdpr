@@ -38,12 +38,6 @@ msgstr "# Objects"
 
 #. module: gdpr_inventory
 #: model_terms:gdpr.lawsection,description:gdpr_inventory.lawfullness_consent
-#: model_terms:gdpr.lawsection,description:gdpr_inventory.lawfullness_contract
-msgid "<br>=&gt; Dossier:"
-msgstr "<br>=&gt; Dokumetation:"
-
-#. module: gdpr_inventory
-#: model_terms:gdpr.lawsection,description:gdpr_inventory.lawfullness_consent
 msgid "<br>=&gt; Recital:"
 msgstr "<br>=&gt; Själ:"
 

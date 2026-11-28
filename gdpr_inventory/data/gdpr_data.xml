@@ -1,174 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-  <data>
+  <data noupdate="1">
+    <!-- The six lawful grounds are ENTRY POINTS to the law, not a restatement
+         of it. Each carries a canonical citation (`article_ref`) that resolves
+         against gdpr.law.article, so the full provision is one click away and
+         the text is the stored corpus text — not a summary copied from a
+         website. The previous version linked to privacy-regulation.eu, a
+         commercial third party with no SLA; those links are gone.
+
+         `national_law_ids` names the SFS 2018:218 provision that qualifies the
+         ground in Sweden, where the national act restricts it. -->
+
     <record id="lawfullness_consent" model="gdpr.lawsection">
-      <field name="name">consent</field>
+      <field name="sequence">10</field>
+      <field name="name">Samtycke</field>
+      <field name="article_ref">6.1(a)</field>
+      <field name="eli_ref">http://data.europa.eu/eli/reg/2016/679/oj</field>
       <field name="description" type="html">
-      <p>Processing are beeing lawful on the ground that the data subject
-has given <span style="text-decoration: underline;"><span style="font-weight: bold;">consent</span></span> to the processing of his or her personal data for one or more specific purposes.
-<br/><br/>=&gt; Article: <a href="https://www.privacy-regulation.eu/en/article-7-conditions-for-consent-GDPR.htm">7</a>, <a href="https://www.privacy-regulation.eu/en/article-8-conditions-applicable-to-child's-consent-in-relation-to-information-society-services-GDPR.htm">8</a>, <a href="https://www.privacy-regulation.eu/en/article-9-processing-of-special-categories-of-personal-data-GDPR.htm">9</a>
-<br/>=&gt; Recital: <a href="https://www.privacy-regulation.eu/en/r32.htm">32</a>, <a href="https://www.privacy-regulation.eu/en/r42.htm">42</a>, <a href="https://www.privacy-regulation.eu/en/r43.htm">43</a>, <a href="https://www.privacy-regulation.eu/en/r171.htm">171
-</a><br/>=&gt; Dossier: <a href="https://www.privacy-regulation.eu/en/dossier_consent_demo.htm">Consent</a>, <a href="https://www.privacy-regulation.eu/en/dossier_permission_demo.htm">Permission</a></p>
+        <p>Den registrerade har lämnat sitt samtycke till att dennes
+        personuppgifter behandlas för ett eller flera specifika ändamål
+        (artikel 6.1 a).</p>
+        <p>Samtycket ska vara frivilligt, specifikt, informerat och
+        otvetydigt, och kan återkallas när som helst (artikel 7). För
+        informationssamhällets tjänster direkt till barn gäller 13 år enligt
+        2 kap. 4 § SFS 2018:218 — inte 16 år som förordningen tillåter som
+        högsta gräns.</p>
       </field>
-      <field name="consent" eval="True" />
+      <field name="consent" eval="True"/>
     </record>
 
     <record id="lawfullness_contract" model="gdpr.lawsection">
-      <field name="name">Contract</field>
-      <field name="description" type="html"><p>Processing are beeing lawful on the ground that processing is
-necessary for the performance of a <span style="text-decoration: underline;"><span style="font-weight: bold;">contract</span></span> to which the data subject is party or in order to
-take steps at the request of the data subject prior to entering into a contract
-<br/><br/>=&gt; Article: <a href="https://www.privacy-regulation.eu/en/article-20-right-to-data-portability-GDPR.htm">20</a>
-<br/>=&gt; Dossier: <a href="https://www.privacy-regulation.eu/en/dossier_permission_demo.htm">Permission</a>
-</p></field>
-      <field name="consent" eval="False" />
+      <field name="sequence">20</field>
+      <field name="name">Avtal</field>
+      <field name="article_ref">6.1(b)</field>
+      <field name="eli_ref">http://data.europa.eu/eli/reg/2016/679/oj</field>
+      <field name="description" type="html">
+        <p>Behandlingen är nödvändig för att fullgöra ett avtal i vilket den
+        registrerade är part eller för att vidta åtgärder på begäran av den
+        registrerade innan ett sådant avtal ingås (artikel 6.1 b).</p>
+      </field>
+      <field name="consent" eval="False"/>
     </record>
 
     <record id="lawfullness_obligation" model="gdpr.lawsection">
-      <field name="name">Legal Obligation</field>
+      <field name="sequence">30</field>
+      <field name="name">Rättslig förpliktelse</field>
+      <field name="article_ref">6.1(c)</field>
+      <field name="eli_ref">http://data.europa.eu/eli/reg/2016/679/oj</field>
       <field name="description" type="html">
-          <p>Processing are beeing lawful on the ground that processing is
-necessary for <span style="text-decoration: underline;"><span style="font-weight: bold;">compliance</span></span> with a <span style="font-weight: bold;"><span style="text-decoration: underline;">legal obligation</span></span> to which the controller is subject
-<br/><br/>=&gt; Dossier: <a href="https://www.privacy-regulation.eu/en/dossier_permission_demo.htm">Permission</a></p>
-</field>
-      <field name="consent" eval="False" />
+        <p>Behandlingen är nödvändig för att fullgöra en rättslig förpliktelse
+        som åvilar den personuppgiftsansvarige (artikel 6.1 c).</p>
+        <p>I Sverige preciseras grunden i 2 kap. 1 § SFS 2018:218: förpliktelsen
+        ska följa av lag eller annan författning, av kollektivavtal eller av
+        beslut som meddelats med stöd av lag eller författning.</p>
+      </field>
+      <field name="consent" eval="False"/>
     </record>
-
 
     <record id="lawfullness_vital_interest" model="gdpr.lawsection">
-      <field name="name">Vital Interest</field>
-      <field name="description">Processing are beeing lawful on the ground that processing is
-necessary in order to protect the vital interests of the data subject or of another natural person
-=> Dossier: Permission</field>
-      <field name="consent" eval="False" />
+      <field name="sequence">40</field>
+      <field name="name">Grundläggande intresse</field>
+      <field name="article_ref">6.1(d)</field>
+      <field name="eli_ref">http://data.europa.eu/eli/reg/2016/679/oj</field>
+      <field name="description" type="html">
+        <p>Behandlingen är nödvändig för att skydda intressen som är av
+        grundläggande betydelse för den registrerade eller för en annan fysisk
+        person (artikel 6.1 d).</p>
+      </field>
+      <field name="consent" eval="False"/>
     </record>
 
-
     <record id="lawfullness_public_interest" model="gdpr.lawsection">
-      <field name="name">Public Interest</field>
-      <field name="description">Processing are beeing lawful on the ground that processing is
-necessary for the performance of a task carried out in the public interest or in
-the exercise of official authority vested in the controller
-=> Dossier: Task in Public Interest, Permission</field>
-      <field name="consent" eval="False" />
+      <field name="sequence">50</field>
+      <field name="name">Allmänt intresse</field>
+      <field name="article_ref">6.1(e)</field>
+      <field name="eli_ref">http://data.europa.eu/eli/reg/2016/679/oj</field>
+      <field name="description" type="html">
+        <p>Behandlingen är nödvändig för att utföra en uppgift av allmänt
+        intresse eller som ett led i den personuppgiftsansvariges
+        myndighetsutövning (artikel 6.1 e).</p>
+        <p>I Sverige krävs att uppgiften följer av lag eller annan författning,
+        av kollektivavtal eller av beslut meddelat med stöd av författning
+        (2 kap. 2 § SFS 2018:218).</p>
+      </field>
+      <field name="consent" eval="False"/>
     </record>
 
     <record id="lawfullness_legitimate_interest" model="gdpr.lawsection">
-      <field name="name">Legitimate Interest</field>
-      <field name="description">Processing are beeing lawful on the ground that processing is
-necessary for the purposes of the legitimate interests pursued by the controller or by a third
-party, except where such interests are overridden by the interests or fundamental rights and
-freedoms of the data subject which require protection of personal data, in particular where
-the data subject is a child.
-
-=> Article: 13, 21
-=> Recital: 113, 47, 48
-
-</field>
-      <field name="consent" eval="False" />
+      <field name="sequence">60</field>
+      <field name="name">Berättigat intresse</field>
+      <field name="article_ref">6.1(f)</field>
+      <field name="eli_ref">http://data.europa.eu/eli/reg/2016/679/oj</field>
+      <field name="description" type="html">
+        <p>Behandlingen är nödvändig för ändamål som rör den
+        personuppgiftsansvariges eller en tredje parts berättigade intressen, om
+        inte den registrerades intressen eller grundläggande rättigheter och
+        friheter väger tyngre (artikel 6.1 f).</p>
+        <p>Grunden får inte tillämpas av offentliga myndigheter när de fullgör
+        sina uppgifter.</p>
+      </field>
+      <field name="consent" eval="False"/>
     </record>
-    
+
+    <!-- Swedish qualifiers, applied by a function because the provisions only
+         exist after gdpr_law_se has been synced. It resolves them by citation
+         and does nothing when the act is not loaded — the basis still works,
+         it just has no national qualifier yet. -->
+    <function model="gdpr.lawsection" name="_link_national_law"/>
+
     <record id="restrict_method_erase" model="gdpr.restrict_method">
-      <field name="name">Erase</field>
+      <field name="name">Radera</field>
       <field name="type">erase</field>
-      <field name="description">All records will be erased</field>
+      <field name="description">Posterna raderas.</field>
     </record>
-    
+
     <record id="restrict_method_hide" model="gdpr.restrict_method">
-      <field name="name">Hide</field>
+      <field name="name">Dölj</field>
       <field name="type">hide</field>
-      <field name="description">Will hide the records by setting active to False.</field>
+      <field name="description">Posterna döljs genom att active sätts till False.</field>
     </record>
-    
-    <!-- NOT IMPLEMENTED YET
-    <record id="restrict_method_encrypt" model="gdpr.restrict_method">
-      <field name="name">Encrypt</field>
-      <field name="type">encrypt</field>
-      <field name="description">Will encrypt the given fields.</field>
-    </record>
-    -->
-    
-    <record id="restrict_method_pseudo" model="gdpr.restrict_method">
-      <field name="name">Pseudonymisation</field>
-      <field name="type">pseudo</field>
-      <field name="description">Will overwrite the listed fields on the record.</field>
-    </record>
-    
-    <record id="restrict_method_manual" model="gdpr.restrict_method">
-      <field name="name">Manual</field>
-      <field name="type">manual</field>
-      <field name="description">No action will be taken on restriction. Records to restrict can be listed.</field>
-    </record>
-    
-    <record id="restrict_method_code" model="gdpr.restrict_method">
-      <field name="name">Code</field>
-      <field name="type">code</field>
-      <field name="description">Restriction will be handled by executing customizable python code.</field>
-      <field name="code"># Will do the same as Erase (erase all records and their gdpr.objects)
-objects.mapped('object_id').unlink()
-objects.unlink()</field>
-    </record>
-
-  </data>
-
-  <data noupdate="1">
-    <!-- <record id="inventory_state_draft" model="gdpr.inventory.state">
-        <field name="name">Draft</field>
-        <field name="technical_name">draft</field>
-        <field name="sequence">10</field>
-    </record>
-    <record id="inventory_state_active" model="gdpr.inventory.state">
-        <field name="name">Active</field>
-        <field name="technical_name">active</field>
-        <field name="sequence">20</field>
-    </record>
-    <record id="inventory_state_2bceased" model="gdpr.inventory.state">
-        <field name="name">To be ceased</field>
-        <field name="technical_name">to_be_ceased</field>
-        <field name="sequence">30</field>
-    </record>
-    <record id="inventory_state_ceased" model="gdpr.inventory.state">
-        <field name="name">Ceased</field>
-        <field name="technical_name">ceased</field>
-        <field name="sequence">40</field>
-    </record> -->
-
-    <record id="action_create_gdrp_object" model="ir.actions.server">
-        <field name="name">Create GDRP Object</field>
-        <field name="state">code</field>
-        <field name="model_id" ref="gdpr_inventory.model_gdpr_inventory"/>
-        <field name="code">object.cron()</field>
-    </record>
-
-    <record id="gdpr_system_odoo" model="gdpr.system">
-        <field name="name">Odoo</field>
-    </record>
-
-    <record id="gdpr_data_subject_customer" model="gdpr.subject">
-        <field name="name">Customers</field>
-    </record>
-
-    <record id="gdpr_data_subject_employee" model="gdpr.subject">
-        <field name="name">Employees</field>
-    </record>
-
-    <record id="gdpr_data_type_name" model="gdpr.data_type">
-        <field name="name">Name</field>
-    </record>
-
-    <record id="gdpr_data_type_address" model="gdpr.data_type">
-        <field name="name">Address</field>
-    </record>
-
-    <record id="gdpr_data_type_email" model="gdpr.data_type">
-        <field name="name">Email Address</field>
-    </record>
-
-    <record id="gdpr_data_type_bank" model="gdpr.data_type">
-        <field name="name">Bank Details</field>
-    </record>
-
   </data>
 </odoo>
-
-

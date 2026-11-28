@@ -90,6 +90,85 @@ class gdpr_lawsection(models.Model):
     description = fields.Html(string='Description',translate=True)
     consent = fields.Boolean(string='Consent')
 
+    article_ref = fields.Char(
+        string='Article reference',
+        help="Canonical citation into the law corpus, e.g. '6.1(f)'. "
+             "Resolved against gdpr.law.article, never against a website.",
+    )
+    law_article_id = fields.Many2one(
+        comodel_name='gdpr.law.article',
+        string='Law article',
+        compute='_compute_law_article',
+        store=True,
+        readonly=False,
+        help="The article this basis rests on. Filled from article_ref.",
+    )
+    eli_ref = fields.Char(
+        string='ELI reference',
+        help="European Legislation Identifier, e.g. "
+             "http://data.europa.eu/eli/reg/2016/679/oj",
+    )
+    national_law_ids = fields.Many2many(
+        comodel_name='gdpr.law.provision',
+        relation='gdpr_lawsection_provision_rel',
+        column1='lawsection_id',
+        column2='provision_id',
+        string='Swedish provisions',
+        help="Provisions of SFS 2018:218 that qualify this basis. Several of "
+             "the EU grounds are restricted by the national act.",
+    )
+
+    @api.depends('article_ref')
+    def _compute_law_article(self):
+        Article = self.env['gdpr.law.article']
+        for basis in self:
+            basis.law_article_id = (
+                Article.resolve_reference(basis.article_ref)['article']
+                if basis.article_ref
+                else Article
+            )
+
+    @api.constrains('article_ref')
+    def _check_article_ref(self):
+        """A citation that points at nothing is worse than no citation."""
+        for basis in self:
+            if basis.article_ref:
+                self.env['gdpr.law.article'].resolve_reference(basis.article_ref)
+
+    @api.model
+    def _link_national_law(self):
+        """Attach the SFS 2018:218 provisions that qualify each basis.
+
+        Called from data XML, so it must tolerate the act not being loaded:
+        gdpr_law_se may be absent, or present but not yet synced. A basis
+        without a national qualifier is still valid — several of the EU
+        grounds are simply not restricted by Swedish law.
+        """
+        try:
+            Provision = self.env['gdpr.law.provision']
+        except KeyError:
+            # gdpr_law_se is not installed: the bases work without a national
+            # qualifier, they just have none yet.
+            return True
+        mapping = {
+            'gdpr_inventory.lawfullness_obligation': [(2, 1)],
+            'gdpr_inventory.lawfullness_public_interest': [(2, 2)],
+            'gdpr_inventory.lawfullness_consent': [(2, 4)],
+        }
+        for xmlid, citations in mapping.items():
+            basis = self.env.ref(xmlid, raise_if_not_found=False)
+            if not basis:
+                continue
+            provisions = Provision
+            for chapter, section in citations:
+                provisions |= Provision.search(
+                    [('chapter', '=', chapter), ('section', '=', section)],
+                    limit=1,
+                )
+            if provisions:
+                basis.national_law_ids = [(6, 0, provisions.ids)]
+        return True
+
 class gdpr_security(models.Model):
     """
 

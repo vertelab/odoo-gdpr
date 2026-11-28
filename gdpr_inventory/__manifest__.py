@@ -41,6 +41,7 @@ Set up rules to govern purpose and life span of inventoried data. Once data is n
         'mail', 
         'document_page', 
         'data_recycle',
+        'gdpr_law',
     ],
     'data': [
         'security/gdpr_security.xml',
