@@ -3,6 +3,7 @@
     <menuitem id="menu_gdpr" parent="root_menu_gdpr" name="GDPR" sequence="45"/>
     <menuitem action="action_gdpr_consent" id="menu_gdpr_consent" parent="menu_gdpr" sequence="30" groups="group_gdpr_officer,group_gdpr_manager"/>
     <menuitem action="action_gdpr_inventory" id="menu_gdpr_inventory" parent="menu_gdpr" sequence="10" groups="group_gdpr_user,group_gdpr_officer,group_gdpr_manager"/>
+    <menuitem action="act_gdpr_legal_hold" id="menu_gdpr_legal_hold" parent="menu_gdpr" sequence="20" groups="group_gdpr_officer,group_gdpr_manager"/>
     <menuitem action="action_gdpr_access_response" id="menu_gdpr_access_response" parent="menu_gdpr" sequence="40" groups="group_gdpr_officer,group_gdpr_manager"/>
 
     <menuitem id="menu_gdpr_config" name="Configuration" parent="root_menu_gdpr" sequence="99" groups="group_gdpr_officer,group_gdpr_manager"/>

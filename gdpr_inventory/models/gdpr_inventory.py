@@ -265,9 +265,11 @@ class gdpr_inventory(models.Model):
             'notify_user_ids': [(6, 0, self.user_id.ids)],
         }
         if self.recycle_model_id:
-            self.recycle_model_id.write(values)
+            self.recycle_model_id.sudo().write(values)
         else:
-            self.recycle_model_id = self.env['data_recycle.model'].create(values)
+            # sudo: the rule is platform plumbing, not a user record. A GDPR officer
+            # does not hold Administration/Settings, but must be able to erase.
+            self.recycle_model_id = self.env['data_recycle.model'].sudo().create(values)
         return self.recycle_model_id
 
     def _get_object_domain(self):

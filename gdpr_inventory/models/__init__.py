@@ -3,6 +3,7 @@ from . import data_recycle_model
 from . import gdpr_consent
 from . import gdpr_inventory
 from . import gdpr_object
+from . import gdpr_legal_hold_wizard
 from . import gdpr_recipient_category
 from . import gdpr_restrict_method
 from . import ir_attachment

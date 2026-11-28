@@ -69,7 +69,7 @@ class gdpr_restrict_method(models.Model):
             if not record:
                 gdpr_object.restricted = True
                 continue
-            recycle_model._recycle_gdpr_record(self, inventory, record)
+            recycle_model.sudo()._recycle_gdpr_record(self, inventory, record)
             gdpr_object.restricted = True
 
     def _restrict_hide(self, inventory, objects):
@@ -81,7 +81,7 @@ class gdpr_restrict_method(models.Model):
         for gdpr_object in objects:
             record = gdpr_object.object_id
             if record:
-                record.write({'active': False})
+                record.sudo().write({'active': False})
             gdpr_object.restricted = True
 
     def _restrict_pseudo(self, inventory, objects):
@@ -93,7 +93,7 @@ class gdpr_restrict_method(models.Model):
         for gdpr_object in objects:
             record = gdpr_object.object_id
             if record:
-                record.write(values)
+                record.sudo().write(values)
             gdpr_object.restricted = True
 
     @api.model

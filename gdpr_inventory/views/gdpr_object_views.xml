@@ -5,7 +5,23 @@
         <field name="model">gdpr.object</field>
         <field name="arch" type="xml">
             <form string="GDPR Object">
+                <header>
+                    <button type="object" name="action_open_hold_wizard" string="Set Legal Hold"
+                            class="btn-primary" invisible="legal_hold"
+                            groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+                    <button type="object" name="action_release_hold" string="Release Legal Hold"
+                            invisible="not legal_hold"
+                            groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+                    <field name="legal_hold" invisible="1"/>
+                </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not legal_hold">
+                        This record is under legal hold and will not be restricted.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not legal_hold_expired">
+                        The hold end date has passed. The hold is still in force — release it explicitly
+                        if the preservation duty is over.
+                    </div>
                     <group>
                         <field name="object_id"/>
                         <field name="name"/>
@@ -14,6 +30,24 @@
                         <field name="restricted"/>
                         <field name="manual"/>
                     </group>
+                    <notebook>
+                        <page string="Legal Hold">
+                            <group>
+                                <field name="legal_hold"/>
+                                <field name="legal_hold_expired"/>
+                                <field name="legal_hold_until"/>
+                                <field name="legal_hold_set_by"/>
+                                <field name="legal_hold_set_at"/>
+                            </group>
+                            <group>
+                                <field name="legal_hold_reason" nolabel="1" placeholder="Why is this record preserved?"/>
+                            </group>
+                            <group invisible="not legal_hold_released_at">
+                                <field name="legal_hold_released_by"/>
+                                <field name="legal_hold_released_at"/>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
@@ -22,12 +56,31 @@
         <field name="name">gdpr.object.tree</field>
         <field name="model">gdpr.object</field>
         <field name="arch" type="xml">
-            <list string="GDPR Object">
+            <list string="GDPR Object" decoration-warning="legal_hold_expired" decoration-muted="legal_hold and not legal_hold_expired">
+                <field name="legal_hold_expired" invisible="1"/>
+                <field name="legal_hold" invisible="1"/>
                 <field name="object_id"/>
                 <field name="restricted"/>
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="gdpr_id"/>
+                <field name="legal_hold_until"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gdpr_object_legal_hold_tree" model="ir.ui.view">
+        <field name="name">gdpr.object.legal.hold.tree</field>
+        <field name="model">gdpr.object</field>
+        <field name="arch" type="xml">
+            <list string="Legal Holds" create="0" delete="0" decoration-warning="legal_hold_expired">
+                <field name="legal_hold_expired" invisible="1"/>
+                <field name="object_id"/>
+                <field name="object_model"/>
+                <field name="gdpr_id"/>
+                <field name="legal_hold_reason"/>
+                <field name="legal_hold_set_by"/>
+                <field name="legal_hold_set_at"/>
+                <field name="legal_hold_until"/>
             </list>
         </field>
     </record>
@@ -42,6 +95,9 @@
                 <field name="gdpr_id"/>
                 <filter name="restricted" string="Restricted" domain="[('restricted', '=', True)]"/>
                 <filter name="unrestricted" string="Unrestricted" domain="[('restricted', '=', False)]"/>
+                <separator/>
+                <filter name="legal_hold" string="Under Legal Hold" domain="[('legal_hold', '=', True)]"/>
+                <filter name="legal_hold_expired" string="Hold Expired" domain="[('legal_hold_expired', '=', True)]"/>
                 <separator/>
                 <filter name="manual" string="Manual Action Required" domain="[('manual', '=', True)]"/>
                 <separator/>
@@ -59,6 +115,34 @@
         <field name="res_model">gdpr.object</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_gdpr_object_filter"/>
+    </record>
+
+    <record id="act_gdpr_legal_hold" model="ir.actions.act_window">
+        <field name="name">Legal Holds</field>
+        <field name="res_model">gdpr.object</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_gdpr_object_legal_hold_tree')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_gdpr_object_form')})]"/>
+        <field name="domain">[('legal_hold', '=', True)]</field>
+        <field name="context">{'search_default_legal_hold': 1}</field>
+        <field name="search_view_id" ref="view_gdpr_object_filter"/>
+    </record>
+
+    <record id="view_gdpr_legal_hold_wizard_form" model="ir.ui.view">
+        <field name="name">gdpr.legal.hold.wizard.form</field>
+        <field name="model">gdpr.legal.hold.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Set Legal Hold">
+                <group>
+                    <field name="object_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="until"/>
+                </group>
+                <field name="reason" placeholder="Why are these records preserved?"/>
+                <footer>
+                    <button type="object" name="action_confirm" string="Set Legal Hold" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
     </record>
 
     <record id="act_gdpr_inventory_2_gdpr_object" model="ir.actions.act_window">

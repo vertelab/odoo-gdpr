@@ -47,3 +47,5 @@ access_gdpr_ropa_generation_officer,gdpr.ropa.generation.officer,model_gdpr_ropa
 access_gdpr_ropa_generation_manager,gdpr.ropa.generation.manager,model_gdpr_ropa_generation,gdpr_inventory.group_gdpr_manager,1,0,0,0
 access_gdpr_access_response_officer,gdpr.access.response.officer,model_gdpr_access_response,gdpr_inventory.group_gdpr_officer,1,1,1,1
 access_gdpr_access_response_manager,gdpr.access.response.manager,model_gdpr_access_response,gdpr_inventory.group_gdpr_manager,1,1,1,1
+access_gdpr_legal_hold_wizard_officer,gdpr.legal.hold.wizard.officer,model_gdpr_legal_hold_wizard,gdpr_inventory.group_gdpr_officer,1,1,1,1
+access_gdpr_legal_hold_wizard_manager,gdpr.legal.hold.wizard.manager,model_gdpr_legal_hold_wizard,gdpr_inventory.group_gdpr_manager,1,1,1,1
