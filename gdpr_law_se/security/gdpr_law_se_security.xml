@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_gdpr_law_se_manager" model="res.groups">
+        <field name="name">GDPR Swedish Law Manager</field>
+        <field name="category_id" ref="base.module_category_administration"/>
+        <field name="implied_ids" eval="[(4, ref('gdpr_law.group_gdpr_law_manager'))]"/>
+        <field name="comment">May sync the Swedish statute from Riksdagen. Reading is open to all users.</field>
+    </record>
+</odoo>

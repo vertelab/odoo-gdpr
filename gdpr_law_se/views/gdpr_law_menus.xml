@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_gdpr_law_se_provision" parent="gdpr_law.menu_gdpr_law_root"
+              action="gdpr_law_se.action_gdpr_law_provision" sequence="40"/>
+    <menuitem id="menu_gdpr_law_se_sync" parent="gdpr_law.menu_gdpr_law_root"
+              action="gdpr_law_se.action_gdpr_law_sync" sequence="50"
+              groups="group_gdpr_law_se_manager"/>
+</odoo>

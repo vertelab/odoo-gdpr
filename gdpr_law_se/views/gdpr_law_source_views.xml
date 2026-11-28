@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Adds the fetch/sync entry points to the source form that gdpr_law
+         owns. The stored files and the provision count are read-only here:
+         they exist to prove what the corpus was parsed from. -->
+    <record id="view_gdpr_law_source_form_se" model="ir.ui.view">
+        <field name="name">gdpr.law.source.form.se</field>
+        <field name="model">gdpr.law.source</field>
+        <field name="inherit_id" ref="gdpr_law.view_gdpr_law_source_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_verify']" position="after">
+                <button name="action_sync" type="object" string="Sync from Riksdagen"
+                        class="btn-primary" groups="gdpr_law_se.group_gdpr_law_se_manager"
+                        invisible="kind != 'se_statute'"/>
+                <button name="action_open_provisions" type="object" string="Provisions"
+                        invisible="kind != 'se_statute'"/>
+            </xpath>
+            <xpath expr="//field[@name='checksum']" position="after">
+                <field name="fetched_at" readonly="1"/>
+                <field name="provision_count" readonly="1"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Stored files" invisible="kind != 'se_statute'">
+                    <field name="attachment_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="mimetype" optional="hide"/>
+                            <field name="file_size" string="Bytes"/>
+                        </list>
+                    </field>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

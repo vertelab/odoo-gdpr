@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gdpr_law_sync_wizard_form" model="ir.ui.view">
+        <field name="name">gdpr.law.sync.wizard.form</field>
+        <field name="model">gdpr.law.sync.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Sync Swedish statute">
+                <group>
+                    <field name="source_id" readonly="1"/>
+                    <field name="fetched_at"/>
+                </group>
+                <group string="Change report" colspan="2">
+                    <field name="added"/>
+                    <field name="changed"/>
+                    <field name="removed"/>
+                    <field name="unchanged"/>
+                    <field name="report" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_fetch" type="object" string="Fetch and compare"
+                            class="btn-primary"/>
+                    <button name="action_apply" type="object" string="Apply"
+                            class="btn-primary"
+                            confirm="Write the reported changes to the provision table?"/>
+                    <button string="Close" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gdpr_law_sync" model="ir.actions.act_window">
+        <field name="name">Sync Swedish statute</field>
+        <field name="res_model">gdpr.law.sync.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

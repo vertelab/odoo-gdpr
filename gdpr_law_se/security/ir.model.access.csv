@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gdpr_law_provision_user,gdpr.law.provision user,model_gdpr_law_provision,base.group_user,1,0,0,0
+access_gdpr_law_provision_manager,gdpr.law.provision manager,model_gdpr_law_provision,gdpr_law.group_gdpr_law_manager,1,1,1,1
+access_gdpr_law_sync_wizard_user,gdpr.law.sync.wizard user,model_gdpr_law_sync_wizard,gdpr_law.group_gdpr_law_manager,1,1,1,0

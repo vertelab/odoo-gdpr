@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- The Swedish supplementary act. `sfs` is what the sync derives the
+             document id from (`sfs-2018-218`); it is not a search term.
+             valid_from is the day the act entered into force (point 1 of its
+             transitional provisions) and is used for every provision that
+             carries no change marker of its own. -->
+        <record id="source_se_2018_218" model="gdpr.law.source">
+            <field name="name">Lag (2018:218) med kompletterande bestämmelser till EU:s dataskyddsförordning</field>
+            <field name="kind">se_statute</field>
+            <field name="publisher">Regeringskansliet</field>
+            <field name="publication_ref">SFS 2018:218</field>
+            <field name="sfs">2018:218</field>
+            <field name="language">SV</field>
+            <field name="valid_from">2018-05-25</field>
+            <field name="source_file">https://data.riksdagen.se/dokument/sfs-2018-218.text</field>
+            <field name="note">Fetched from Riksdagen open data by document id. Amended to t.o.m. SFS 2026:1589.</field>
+        </record>
+    </data>
+</odoo>
