@@ -26,6 +26,7 @@
                             <field name="name"/>
                             <field name="mimetype" optional="hide"/>
                             <field name="file_size" string="Bytes"/>
+                            <field name="checksum" string="SHA-256"/>
                         </list>
                     </field>
                 </group>
