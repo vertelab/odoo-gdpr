@@ -31,7 +31,7 @@ from odoo import api, fields, models
 
 _logger = logging.getLogger(__name__)
 
-AGENT_XMLID = 'gdpr_law.agent_gdpr_specialist'
+AGENT_XMLID = 'gdpr_law_ai.agent_gdpr_specialist'
 COWORKER_XMLID = 'ai_agent_core.coworker_default_assistent'
 
 

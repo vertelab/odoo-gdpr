@@ -33,6 +33,21 @@ class gdpr_restrict_method(models.Model):
             _logger.info("restrict_objects: nothing to restrict for inventory %s", inventory.name)
             return
 
+        # A legal hold outranks retention whichever way the method is reached.
+        # _get_restrict_objects() already filters held objects out of the batch,
+        # but the method is also callable directly with an explicit object (a
+        # test, a server action, a future caller) — and a hold that only holds
+        # on one code path is not a hold.
+        held = objects.filtered('legal_hold')
+        if held:
+            for gdpr_object in held:
+                inventory._log_object_result(gdpr_object, 'skipped_hold', _(
+                    "Skipped: object is under legal hold (%(reason)s). The hold is released only by a GDPR Officer.") % {
+                        'reason': gdpr_object.legal_hold_reason or _('no reason stated')})
+            objects = objects - held
+            if not objects:
+                return
+
         if self.type == 'erase':
             self._restrict_erase(inventory, objects)
         elif self.type == 'hide':

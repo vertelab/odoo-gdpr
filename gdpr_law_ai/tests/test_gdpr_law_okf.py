@@ -135,17 +135,17 @@ class TestGdprLawOkf(common.TransactionCase):
     def test_11_artifact_type_record_exists(self):
         """The data file's artifact type must be loadable and correct."""
         artifact = self.env.ref(
-            'gdpr_law.artifact_type_gdpr_law_article',
+            'gdpr_law_ai.artifact_type_gdpr_law_article',
             raise_if_not_found=False)
         self.assertTrue(artifact, 'artifact type record missing')
         self.assertEqual(artifact.name, 'gdpr_law_article')
         self.assertEqual(artifact.kind, 'knowledge')
-        self.assertEqual(artifact.bridge_module, 'gdpr_law')
+        self.assertEqual(artifact.bridge_module, 'gdpr_law_ai')
         self.assertEqual(artifact.model_id.model, 'gdpr.law.article')
 
     def test_12_artifact_type_states_that_it_is_not_personal_data(self):
         """The corpus is the regulation, not a record about a person."""
-        artifact = self.env.ref('gdpr_law.artifact_type_gdpr_law_article')
+        artifact = self.env.ref('gdpr_law_ai.artifact_type_gdpr_law_article')
         self.assertIs(artifact.okf_contract.get('personal_data'), False)
 
 
@@ -354,13 +354,13 @@ class TestGdprLawCapability(common.TransactionCase):
     # ── 4.7 the skill ─────────────────────────────────────────────────
 
     def test_29_skill_exists_and_is_attached(self):
-        skill = self.env.ref('gdpr_law.skill_gdpr_reading')
+        skill = self.env.ref('gdpr_law_ai.skill_gdpr_reading')
         self.assertTrue(skill.active)
         self.assertTrue(skill.recipe_text)
         self.assertIn(skill, self.Agent.skill_ids)
 
     def test_30_skill_carries_the_trigger_words(self):
-        skill = self.env.ref('gdpr_law.skill_gdpr_reading')
+        skill = self.env.ref('gdpr_law_ai.skill_gdpr_reading')
         keywords = (skill.trigger_keywords or '').lower()
         for word in ('gdpr', 'dataskydd', 'artikel', 'rättslig grund',
                      'personuppgift'):
@@ -368,7 +368,7 @@ class TestGdprLawCapability(common.TransactionCase):
 
     def test_31_skill_states_the_no_legal_advice_boundary(self):
         """Assert the substance, not one exact phrasing."""
-        recipe = self.env.ref('gdpr_law.skill_gdpr_reading').recipe_text
+        recipe = self.env.ref('gdpr_law_ai.skill_gdpr_reading').recipe_text
         self.assertIn('cannot determine compliance', recipe)
         self.assertIn('qualified', recipe)
         self.assertIn('legal determination', recipe)

@@ -270,8 +270,13 @@ class gdpr_inventory(models.Model):
             self.recycle_model_id = self.env['data_recycle.model'].create(values)
         return self.recycle_model_id
 
-    def _get_restrict_objects(self):
-        """Return the gdpr.object records that match the restriction criteria."""
+    def _get_object_domain(self):
+        """Return the domain that selects this inventory's restriction candidates.
+
+        It deliberately says nothing about legal hold; the two callers below add
+        that clause, so a held object can never leak into the set that
+        restrict_objects() flags.
+        """
         self.ensure_one()
         model = self.inventory_model.model
         global_vars = self.env['gdpr.restrict_method'].get_eval_context(restrict_days=self.restrict_scheduled_time)
@@ -283,7 +288,42 @@ class gdpr_inventory(models.Model):
             gdpr_o_ids = [o['gdpr_object_id'][0] for o in self.env['gdpr.consent'].search_read([('state', '=', 'withdrawn'), ('record_id', 'in', [('%s,%s' % (model, id)) for id in object_ids]), ('gdpr_id', '=', self.id)], ['gdpr_object_id'])]
             domain.append(('id', 'in', gdpr_o_ids))
         _logger.debug('restrict_objects domain: %s' % domain)
-        return self.env['gdpr.object'].search(domain)
+        return domain
+
+    def _get_restrict_objects(self):
+        """Return the gdpr.object records that may be restricted.
+
+        The legal hold clause belongs in the domain and not in the caller's
+        loop: restrict_objects() writes restricted = True on the whole returned
+        set before it iterates, so a held object that stayed in the set would be
+        flagged as handled without ever being touched.
+        """
+        self.ensure_one()
+        return self.env['gdpr.object'].search(
+            self._get_object_domain() + [('legal_hold', '=', False)])
+
+    def _get_held_objects(self):
+        """Return the matching objects that are under legal hold.
+
+        They are excluded from _get_restrict_objects(), so without this the dry
+        run report would silently drop them instead of reporting them as held.
+        """
+        self.ensure_one()
+        return self.env['gdpr.object'].search(
+            self._get_object_domain() + [('legal_hold', '=', True)])
+
+    def _log_object_result(self, gdpr_object, result, note=None):
+        """Write one gdpr.log row for a single object: a hold skip or a failure."""
+        self.ensure_one()
+        return self.env['gdpr.log'].create({
+            'inventory_id': self.id,
+            'responsible': self.user_id.id,
+            'restriction_domain': '%s,%s' % (
+                gdpr_object.object_model, gdpr_object.object_res_id),
+            'restriction_method': self.restrict_type,
+            'result': result,
+            'note': note,
+        })
 
     def action_open_lawsection_article(self):
         """Open the provision the chosen basis rests on.
@@ -305,7 +345,7 @@ class gdpr_inventory(models.Model):
             'target': 'new',
         }
 
-    def _log_restriction(self):
+    def _log_restriction(self, result='restricted', note=None):
         """Write the gdpr.log entry for a restriction, before the restriction runs."""
         self.ensure_one()
         return self.env['gdpr.log'].create({
@@ -313,38 +353,60 @@ class gdpr_inventory(models.Model):
             'responsible': self.user_id.id,
             'restriction_domain': self.restrict_domain,
             'restriction_method': self.restrict_type,
+            'result': result,
+            'note': note,
         })
 
     def restrict_objects(self):
+        """Run the inventory's retention and return a summary of what happened.
 
+        The summary separates four sets: what would be restricted, what is held,
+        what was restricted and what failed. A held object is not a failure — it
+        is a deliberate skip, and the two must not be conflated in an audit.
+        """
         self.ensure_one()
-        """
-        Check if any records meet the restrict critera and perform restriction according to the chosen restrict method.
-        """
 
         if not self.env.user.has_group("gdpr_inventory.group_gdpr_officer"):
             raise AccessError(_("Only GDPR Officers can perform this operation. Please contact your system administrator if you believe this is an error."))
 
+        summary = {
+            'would_restrict': self.env['gdpr.object'],
+            'held': self.env['gdpr.object'],
+            'restricted': self.env['gdpr.object'],
+            'failed': self.env['gdpr.object'],
+        }
         if not (self.data_local and self.restrict_method_id):
-            return
+            return summary
         if self.restrict_type == 'encrypt':
             raise UserError(_("The restriction method 'Encrypt' is not implemented. Choose another method for inventory '%s'.") % self.name)
 
         objects = self._get_restrict_objects()
-        if not objects:
+        held = self._get_held_objects()
+        summary['would_restrict'] = objects
+        summary['held'] = held
+        if not objects and not held:
             _logger.info('restrict_objects: no objects to restrict for inventory %s', self.name)
-            return
+            return summary
 
         if self.dry_run:
             _logger.info('restrict_objects: dry run for inventory %s, %s objects would be restricted with %s: %s',
                          self.name, len(objects), self.restrict_type, objects.mapped('object_res_id'))
-            return
+            _logger.info('restrict_objects: dry run for inventory %s, %s objects are under legal hold and would be skipped: %s',
+                         self.name, len(held), held.mapped('object_res_id'))
+            return summary
 
         # Flag the objects and log the restriction before anything is changed, so an
         # interrupted run can be inspected and resumed instead of leaving half a batch.
         objects.write({'restricted': True})
-        self._log_restriction()
+        self._log_restriction(note=_("%(count)s object(s) under legal hold were skipped.") % {'count': len(held)} if held else None)
         self.env.cr.commit()
+
+        # The held objects are not in `objects` and therefore never flagged. Their
+        # skip is recorded per object: "3 records were skipped" is useless in an audit.
+        for gdpr_object in held:
+            self._log_object_result(gdpr_object, 'skipped_hold', _(
+                "Skipped: object is under legal hold (%(reason)s). The hold is released only by a GDPR Officer.") % {
+                    'reason': gdpr_object.legal_hold_reason or _('no reason stated')})
 
         failed = self.env['gdpr.object']
         for gdpr_object in objects:
@@ -355,8 +417,18 @@ class gdpr_inventory(models.Model):
                 failed |= gdpr_object
                 _logger.exception('restrict_objects: failed to restrict %s (%s, %s): %s',
                                   gdpr_object.name, gdpr_object.object_model, gdpr_object.object_res_id, e)
+                self._log_object_result(gdpr_object, 'failed', _(
+                    "Failed to restrict %(object)s (%(model)s, %(res_id)s): %(error)s") % {
+                        'object': gdpr_object.name,
+                        'model': gdpr_object.object_model,
+                        'res_id': gdpr_object.object_res_id,
+                        'error': e})
+        summary['restricted'] = objects - failed
+        summary['failed'] = failed
         if failed:
-            _logger.warning('restrict_objects: %s of %s objects failed for inventory %s', len(failed), len(objects), self.name)
+            _logger.warning('restrict_objects: %s of %s objects failed for inventory %s, %s were skipped because of legal hold',
+                            len(failed), len(objects), self.name, len(held))
+        return summary
 
     @api.model
     def _cron_restrict(self):

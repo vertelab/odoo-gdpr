@@ -66,6 +66,11 @@ class GdprLog(models.Model):
     responsible = fields.Many2one(comodel_name="res.users")
     restriction_domain = fields.Char()
     restriction_method = fields.Char()
+    result = fields.Selection(
+        selection=[('restricted', 'Restricted'), ('skipped_hold', 'Skipped (Legal Hold)'), ('failed', 'Failed')],
+        string='Result',
+        help="restricted: the record was restricted. skipped_hold: the record was under legal hold and left untouched. failed: the restriction raised an error.")
+    note = fields.Text(string='Note')
 
 class gdpr_lawsection(models.Model):
     """
