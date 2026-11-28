@@ -8,6 +8,64 @@ Privacy program management for the General Data Protection Regulation (GDPR).
 |---|---|
 | `gdpr_inventory` | Record of processing activities (Art. 30), consent register, retention rules |
 | `gdpr_inventory_tier_validation` | Tier validation on the inventory before it can be activated |
+| `gdpr_portal` | Portal where data subjects see, download and manage their own data |
+| `gdpr_law` | Regulation (EU) 2016/679 as structured, citable data (99 articles, 173 recitals) |
+| `gdpr_law_se` | SFS 2018:218 from the Riksdag, with per-provision periods of force |
+
+## What `gdpr_law` does
+
+The regulation as data, so an inventory can cite the provision it relies on
+instead of a six-way flag.
+
+- **99 articles, 388 paragraphs, 348 points, 173 recitals** — extracted from the
+  authentic EUT publication bundled at
+  `gdpr_inventory/docs/CELEX_32016R0679_SV_TXT.pdf` (L 119/1, 4.5.2016,
+  Swedish, `author = Publications Office`).
+- **Citable down to the point.** `Article.resolve_reference("6.1(f)")` returns
+  exactly one sentence. A reference that resolves to nothing raises instead of
+  silently returning an empty recordset.
+- **Provenance, not trust.** Each source records publisher, EUT reference,
+  CELEX and the SHA-256 of the file it came from. `action_verify()` compares
+  the checksum and reports a mismatch without ever rewriting the corpus.
+- **Static by design.** No cron fetches the regulation. EUR-Lex answers 202
+  behind an AWS WAF challenge, and the CELLAR RDF is 62 MB of ontology — the
+  bundled PDF is the source of record.
+- **Searchable by meaning.** Articles are OKF concepts (`kind = knowledge`,
+  `personal_data = false`), and three `ai.tool` records — `gdpr_law_search`,
+  `gdpr_law_get`, `gdpr_law_interpret` — let an agent find a provision, read
+  it, and apply it to the company. No tool calls an LLM itself, and the skill
+  carries the no-legal-advice boundary.
+
+### Extracting the corpus
+
+The data XML is committed. To regenerate it after changing the extractor:
+
+```bash
+python3 scripts/extract_gdpr_pdf.py \
+    --pdf gdpr_inventory/docs/CELEX_32016R0679_SV_TXT.pdf \
+    --out gdpr_law/data
+python3 scripts/test_extract.py
+```
+
+The extractor is not in the manifest and never runs on install. The tests
+assert specific provisions — article 6.1 has six points and not twelve,
+article 30.1(d) is categories of recipients, recital 165 is not GDPR article
+17 — because a count can be right while the segmentation is wrong.
+
+## What `gdpr_law_se` does
+
+- **SFS 2018:218 as provisions**, fetched from `data.riksdagen.se` by document
+  id (free-text search does not find the act).
+- **Periods of force per provision.** The act contains `1 kap. 3 §` twice —
+  once ceasing and once entering into force on 2027-01-01 — and both are kept,
+  so an inventory can be explained with the law in force on its date.
+- **A sync that reports before it writes.** Added, changed and removed
+  provisions are shown first; the wizard requires an explicit *Apply*. An
+  unchanged sync writes no rows.
+
+⚠ **Frozen test copy.** `gdpr_law_se/tests/data/` holds a copy of the act text
+so tests never touch the network. When the act is amended, that copy must be
+refreshed or the tests assert an old wording.
 
 ## What `gdpr_inventory` does
 
