@@ -64,6 +64,14 @@ class TestSfsParser(TransactionCase):
             " ".join(p["text"] for p in self.provisions),
         )
 
+    def test_chapter_boundaries_are_respected(self):
+        # A provision belongs to the chapter it is printed under, and must not
+        # be attributed to the chapter before or after it.
+        counts = {}
+        for provision in self.provisions:
+            counts[provision["chapter"]] = counts.get(provision["chapter"], 0) + 1
+        self.assertEqual(counts, {1: 9, 2: 5, 3: 11, 4: 3, 5: 3, 6: 8, 7: 7})
+
     def test_section_two_one_states_article_6_1_c(self):
         matches = self._find(2, 1)
         self.assertEqual(len(matches), 1)
