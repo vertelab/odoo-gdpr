@@ -117,7 +117,7 @@
                                 <field name="consent_desc"/>
                             </group>
                         </page>
-                        <page string="Article 30">
+                        <page string="Article 30" name="article_30">
                             <group>
                                 <field name="dpo_partner_id"/>
                                 <field name="recipient_category_ids" widget="many2many_tags"/>
