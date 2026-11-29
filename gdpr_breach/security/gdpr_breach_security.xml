@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- The breach register is not a general-read surface: it names what
+             went wrong, which data leaked and how many people are affected.
+             Access follows the GDPR officer role from gdpr_inventory. -->
+        <record id="group_gdpr_breach_user" model="res.groups">
+            <field name="name">Breach Register: User</field>
+            <field name="category_id" ref="gdpr_inventory.module_category_gdpr"/>
+            <field name="implied_ids" eval="[(4, ref('gdpr_inventory.group_gdpr_officer'))]"/>
+            <field name="comment">Read and write breach records. Inherits GDPR Officer.</field>
+        </record>
+
+        <record id="group_gdpr_breach_manager" model="res.groups">
+            <field name="name">Breach Register: Manager</field>
+            <field name="category_id" ref="gdpr_inventory.module_category_gdpr"/>
+            <field name="implied_ids" eval="[(4, ref('group_gdpr_breach_user'))]"/>
+            <field name="comment">Delete breach records and their notifications.</field>
+        </record>
+
+        <!-- A breach belongs to a company. Without this rule an officer in one
+             company reads another company's incidents in a multi-company
+             database — the same mistake law_acknowledgement made with OR:ed
+             rules. One rule, one condition, perm_read True: it NARROWS. -->
+        <record id="rule_gdpr_breach_company" model="ir.rule">
+            <field name="name">Breach: own companies</field>
+            <field name="model_id" ref="model_gdpr_breach"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('group_gdpr_breach_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

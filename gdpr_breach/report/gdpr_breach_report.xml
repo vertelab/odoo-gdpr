@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Article 33.5 register: ALL breaches, including the ones that were not
+     notified. That is the whole point of the article — a register that only
+     lists reported incidents answers a different question. -->
+<odoo>
+
+    <record id="action_report_gdpr_breach_register" model="ir.actions.report">
+        <field name="name">Breach Register (Art. 33.5)</field>
+        <field name="model">gdpr.breach</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gdpr_breach.report_breach_register</field>
+        <field name="report_file">gdpr_breach.report_breach_register</field>
+        <field name="print_report_name">'Breach register'</field>
+        <field name="binding_model_id" ref="model_gdpr_breach"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_breach_register_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="doc.with_context(lang=doc.env.user.lang)"/>
+            <div class="page">
+                <h2>Register of Personal Data Breaches</h2>
+                <p class="text-muted">
+                    Article 33.5 GDPR. Every breach is listed, including those
+                    the controller decided not to notify. The reason is stated
+                    for each.
+                </p>
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Breach</th>
+                            <th>Became aware</th>
+                            <th>Deadline</th>
+                            <th>Notification</th>
+                            <th>Data subjects</th>
+                            <th>Measures</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="breach">
+                            <tr>
+                                <td><span t-field="breach.ref"/></td>
+                                <td><span t-field="breach.name"/></td>
+                                <td><span t-field="breach.awareness_date"/></td>
+                                <td><span t-field="breach.deadline"/></td>
+                                <td>
+                                    <span t-field="breach.notification_state"/>
+                                    <div t-if="breach.notification_state == 'not_required'"
+                                         class="small text-muted">
+                                        <span t-field="breach.no_notification_reason"/>
+                                    </div>
+                                </td>
+                                <td><span t-field="breach.subject_count"/></td>
+                                <td><span t-field="breach.measures_taken"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <h3 class="mt-4">Notifications sent</h3>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Breach</th>
+                            <th>Kind</th>
+                            <th>Sent</th>
+                            <th>Reference</th>
+                            <th>Acknowledged</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="breach">
+                            <tr t-foreach="breach.notification_ids" t-as="notification">
+                                <td><span t-field="breach.ref"/></td>
+                                <td><span t-field="notification.kind"/></td>
+                                <td><span t-field="notification.sent_on"/></td>
+                                <td><span t-field="notification.reference"/></td>
+                                <td><span t-field="notification.acknowledged_on"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_breach_register">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="gdpr_breach.report_breach_register_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

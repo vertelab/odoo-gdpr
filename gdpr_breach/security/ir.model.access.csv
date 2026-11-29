@@ -1,0 +1,5 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_gdpr_breach_user,gdpr.breach.user,model_gdpr_breach,group_gdpr_breach_user,1,1,1,0
+access_gdpr_breach_manager,gdpr.breach.manager,model_gdpr_breach,group_gdpr_breach_manager,1,1,1,1
+access_gdpr_breach_notification_user,gdpr.breach.notification.user,model_gdpr_breach_notification,group_gdpr_breach_user,1,1,1,0
+access_gdpr_breach_notification_manager,gdpr.breach.notification.manager,model_gdpr_breach_notification,group_gdpr_breach_manager,1,1,1,1

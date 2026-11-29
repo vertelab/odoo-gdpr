@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Warns the responsible user 12 hours before the 72-hour deadline.
+             It schedules an activity and nothing else: a breach notification
+             is a legal act by a human, and a cron that notifies would be a
+             cron that decides. -->
+        <record id="cron_gdpr_breach_deadline" model="ir.cron">
+            <field name="name">GDPR Breach: Warn About Upcoming Deadlines</field>
+            <field name="model_id" ref="model_gdpr_breach"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_warn_upcoming_deadlines()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="priority">50</field>
+        </record>
+    </data>
+</odoo>

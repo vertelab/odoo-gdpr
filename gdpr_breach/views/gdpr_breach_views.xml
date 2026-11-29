@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══ Breach: list ═══════════════════════════════════════════ -->
+    <record id="view_gdpr_breach_list" model="ir.ui.view">
+        <field name="name">gdpr.breach.list</field>
+        <field name="model">gdpr.breach</field>
+        <field name="arch" type="xml">
+            <list string="Personal Data Breaches"
+                  decoration-danger="is_overdue"
+                  decoration-warning="notification_state == 'reported_late'">
+                <field name="ref"/>
+                <field name="name"/>
+                <field name="awareness_date"/>
+                <field name="deadline"/>
+                <field name="hours_remaining" widget="float_time" optional="show"/>
+                <field name="is_overdue"/>
+                <field name="notification_state" widget="badge"/>
+                <field name="responsible_user_id"/>
+                <field name="state" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ Breach: form ═══════════════════════════════════════════ -->
+    <record id="view_gdpr_breach_form" model="ir.ui.view">
+        <field name="name">gdpr.breach.form</field>
+        <field name="model">gdpr.breach</field>
+        <field name="arch" type="xml">
+            <form string="Personal Data Breach">
+                <header>
+                    <button name="action_mark_reported" type="object"
+                            string="Notify Authority"
+                            class="btn-primary"
+                            invisible="notification_state in ('reported', 'reported_late')"/>
+                    <button name="action_mark_not_notifiable" type="object"
+                            string="Record as Not Notifiable"
+                            invisible="notification_state == 'not_required'"/>
+                    <field name="state" widget="statusbar"
+                           options="{'clickable': 1}"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not is_overdue">
+                        <strong>The 72-hour deadline has passed.</strong>
+                        Notify the supervisory authority now, or record why the
+                        breach is not notifiable. A late notification is
+                        recorded as late — the register must show what happened,
+                        not what should have happened.
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not deadline or is_overdue or notification_state != 'pending'">
+                        <field name="hours_remaining" widget="float_time"/>
+                        hours remain until the notification deadline.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="What happened?"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="ref"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="responsible_user_id"/>
+                            <field name="severity"/>
+                        </group>
+                        <group>
+                            <field name="awareness_date"/>
+                            <field name="occurred_date"/>
+                            <field name="deadline"/>
+                            <field name="is_overdue"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Breach" name="incident">
+                            <group>
+                                <field name="notification_state"/>
+                                <field name="no_notification_reason"
+                                       invisible="notification_state != 'not_required'"
+                                       placeholder="Article 33.1: no risk to rights and freedoms. State why."/>
+                            </group>
+                            <group string="Affected Processing Activities">
+                                <field name="inventory_ids" widget="many2many_tags"/>
+                            </group>
+                        </page>
+                        <page string="Assessment (Art. 33.3)" name="assessment">
+                            <group>
+                                <group string="Scope">
+                                    <field name="subject_category_ids" widget="many2many_tags"/>
+                                    <field name="subject_count"/>
+                                    <field name="record_count"/>
+                                </group>
+                                <group string="Categories of Data">
+                                    <field name="nature_ids" widget="many2many_tags"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="consequence_assessment"
+                                       placeholder="Article 33.3(c): the likely consequences of the breach"/>
+                                <field name="measures_taken"
+                                       placeholder="Article 33.3(d): measures taken or proposed"/>
+                                <field name="dpo_comment"
+                                       placeholder="Article 33.3(b): the DPO as contact point"/>
+                            </group>
+                        </page>
+                        <page string="Notifications" name="notifications">
+                            <field name="notification_ids">
+                                <list editable="bottom">
+                                    <field name="kind"/>
+                                    <field name="sent_on"/>
+                                    <field name="reference"/>
+                                    <field name="recipient_count"/>
+                                    <field name="acknowledged_on"/>
+                                </list>
+                            </field>
+                            <div class="text-muted mt-2">
+                                A notification is <em>recorded</em> here, not
+                                sent from here. The register documents that the
+                                authority was informed — it does not inform them.
+                            </div>
+                        </page>
+                        <page string="Attachments" name="attachments">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Breach: search ═════════════════════════════════════════ -->
+    <record id="view_gdpr_breach_search" model="ir.ui.view">
+        <field name="name">gdpr.breach.search</field>
+        <field name="model">gdpr.breach</field>
+        <field name="arch" type="xml">
+            <search string="Personal Data Breaches">
+                <field name="ref"/>
+                <field name="name"/>
+                <field name="responsible_user_id"/>
+                <field name="inventory_ids"/>
+                <filter name="overdue" string="Overdue"
+                        domain="[('is_overdue', '=', True)]"/>
+                <filter name="pending" string="Not Yet Notified"
+                        domain="[('notification_state', '=', 'pending')]"/>
+                <filter name="not_required" string="Not Notifiable"
+                        domain="[('notification_state', '=', 'not_required')]"/>
+                <filter name="reported_late" string="Notified Late"
+                        domain="[('notification_state', '=', 'reported_late')]"/>
+                <separator/>
+                <filter name="open" string="Open"
+                        domain="[('state', '=', 'open')]"/>
+                <separator/>
+                <filter name="group_state" string="Notification"
+                        context="{'group_by': 'notification_state'}"/>
+                <filter name="group_severity" string="Severity"
+                        context="{'group_by': 'severity'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ Breach: kanban ═════════════════════════════════════════ -->
+    <record id="view_gdpr_breach_kanban" model="ir.ui.view">
+        <field name="name">gdpr.breach.kanban</field>
+        <field name="model">gdpr.breach</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="notification_state" class="o_kanban_small_column">
+                <field name="is_overdue"/>
+                <field name="notification_state"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="ref" class="fw-bold"/>
+                        <field name="name"/>
+                        <div class="text-muted">
+                            <field name="awareness_date"/> →
+                            <field name="deadline"/>
+                        </div>
+                        <footer>
+                            <field name="responsible_user_id" widget="many2one_avatar_user"/>
+                            <span class="badge text-bg-danger float-end" t-if="record.is_overdue.raw_value">
+                                Overdue
+                            </span>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ══ Notification: form ═════════════════════════════════════ -->
+    <record id="view_gdpr_breach_notification_form" model="ir.ui.view">
+        <field name="name">gdpr.breach.notification.form</field>
+        <field name="model">gdpr.breach.notification</field>
+        <field name="arch" type="xml">
+            <form string="Notification">
+                <sheet>
+                    <group>
+                        <field name="breach_id" readonly="1"/>
+                        <field name="kind"/>
+                        <field name="sent_on"/>
+                        <field name="reference"/>
+                        <field name="recipient_count"
+                               invisible="kind != 'subject'"/>
+                        <field name="acknowledged_on"/>
+                    </group>
+                    <field name="content" placeholder="What was communicated?"/>
+                </sheet>
+                <footer>
+                    <button string="Record" type="object" special="save" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Actions and menu ═══════════════════════════════════════ -->
+    <record id="action_gdpr_breach" model="ir.actions.act_window">
+        <field name="name">Personal Data Breaches</field>
+        <field name="res_model">gdpr.breach</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_gdpr_breach_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No breaches recorded</p>
+            <p>Article 33.5 requires every personal data breach to be
+            documented — including the ones you did not report. The 72-hour
+            clock starts when you became aware, not when you opened this
+            record.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gdpr_breach"
+              action="action_gdpr_breach"
+              parent="gdpr_inventory.menu_gdpr"
+              sequence="25"
+              groups="group_gdpr_breach_user,group_gdpr_breach_manager"/>
+
+</odoo>
