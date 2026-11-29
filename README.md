@@ -96,10 +96,11 @@ posten bär personuppgifter.
 
 ### Två kända gränser
 
-**Kaskadraderingen når bara modeller som ärver `ai.okf.mixin`.** `unlink()`-hooken
-ligger på mixinen. `res.partner` har en artefakttyp men ärver den inte, så
-hooken kan inte nå den — `res.partner` kräver antingen mixinen eller en hook i
-`data_recycle`.
+**Kaskadraderingen kräver att källmodellen ärver `ai.okf.mixin`.** `unlink()`-hooken
+ligger på mixinen. För `res.partner`, `res.company` och `res.users` kommer
+mixinen från **`base_ai`** (`/usr/share/odoo-base/base_ai`) — utan den modulen
+bär `res.partner` en artefakttyp men ingen hook, och konceptet överlever
+källposten. Installera `base_ai` när personuppgifter ska indexeras.
 
 **`knowledge_graphdb` publicerar inte personuppgifter.** Modulen är under
 avveckling (beslut 2026-10-15), men så länge den finns: `exclude_personal_data`
