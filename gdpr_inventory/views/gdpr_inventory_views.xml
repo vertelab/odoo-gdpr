@@ -122,7 +122,15 @@
                                 <field name="dpo_partner_id"/>
                                 <field name="recipient_category_ids" widget="many2many_tags"/>
                                 <field name="third_country_ids" widget="many2many_tags"/>
-                                <field name="transfer_safeguards" placeholder="Transfer safeguards"/>
+                                <!-- transfer_safeguards is NOT here. It is the
+                                     canonical storage for the transfer's
+                                     supplementary measures and has its own
+                                     "Third-Country Transfer" group, added by
+                                     gdpr_inventory_templates. Showing it in
+                                     both places put two inputs for one value
+                                     in the same form. An installation without
+                                     that module reaches the field through the
+                                     Third Countries link above. -->
                             </group>
                             <group>
                                 <field name="retention_months"/>

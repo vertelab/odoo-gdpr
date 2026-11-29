@@ -83,7 +83,7 @@ class gdpr_inventory(models.Model):
     dpo_partner_id = fields.Many2one(comodel_name='res.partner', string='Data Protection Officer', tracking=True, help="The data protection officer responsible for this processing activity.")
     recipient_category_ids = fields.Many2many(comodel_name='gdpr.recipient_category', string='Recipient Categories', tracking=True, help="Categories of recipients to whom the personal data are disclosed.")
     third_country_ids = fields.Many2many(comodel_name='res.country', string='Third Countries', tracking=True, help="Third countries or international organisations to which personal data are transferred.")
-    transfer_safeguards = fields.Text(string='Transfer Safeguards', tracking=True, translate=True, help="Safeguards for transfers to third countries, e.g. standard data protection clauses (Art. 46).")
+    transfer_safeguards = fields.Text(string='Transfer Safeguards', tracking=True, translate=True, help="Safeguards for transfers to third countries, e.g. standard data protection clauses (Art. 46). This is the canonical field: gdpr_inventory_templates mirrors it as 'Supplementary Measures' (Art. 44-49).")
     retention_months = fields.Integer(string='Retention (Months)', tracking=True, help="Number of months the personal data may be stored, counted from the creation of this inventory.")
     retention_date = fields.Date(string='Retention Date', compute='_compute_retention_date', store=True, help="Date when the retention period expires.")
 

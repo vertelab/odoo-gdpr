@@ -18,7 +18,7 @@
 
 {
     "name": "GDPR Inventory Templates",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "summary": "Business type templates that seed a processor's inventory",
     "category": "Administration/Legal",
     "author": "Vertel Sverige AB",
