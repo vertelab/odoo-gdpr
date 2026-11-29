@@ -11,6 +11,9 @@ Privacy program management for the General Data Protection Regulation (GDPR).
 | `gdpr_portal` | Portal where data subjects see, download and manage their own data |
 | `gdpr_law` | Regulation (EU) 2016/679 as structured, citable data (99 articles, 173 recitals) |
 | `gdpr_law_se` | SFS 2018:218 from the Riksdag, with per-provision periods of force |
+| `gdpr_law_ai` | OKF bridge and law-reading tools for the corpus |
+| `gdpr_inventory_templates` | Business-type templates that seed a register |
+| `gdpr_ai` | Read-only GDPR review of the AI configuration |
 | `gdpr_inventory_templates` | Business-type templates that seed a register — eight verticals, including third-country transfer mechanisms |
 
 ## What `gdpr_law` does
@@ -67,6 +70,52 @@ article 30.1(d) is categories of recipients, recital 165 is not GDPR article
 ⚠ **Frozen test copy.** `gdpr_law_se/tests/data/` holds a copy of the act text
 so tests never touch the network. When the act is amended, that copy must be
 refreshed or the tests assert an old wording.
+
+## Personal data and the OKF index
+
+Personuppgifter indexeras i OKF — medvetet, inte av misstag. Men OKF är byggt
+för **kunskap**, och en personuppgift som ligger i indexet måste kunna raderas
+ur indexet också, inte bara ur källtabellen.
+
+### `personal_data` — två utfall, inte ett
+
+| `personal_data` | Utgången frist | Källposten raderad |
+|---|---|---|
+| `false` | arkivera | arkivera (behåll för spårbarhet) |
+| `true` | **radera** | **radera** |
+
+Arkivering är rätt för utgången kunskap: posten kan granskas och ångras. En
+personuppgift som passerat sin frist får inte "ångras" — att arkivera den
+lämnar `summary`, `source_text` och `embedding` kvar, och vektorn kvar i
+ivfflat-indexet. Koncept med `personal_data=True` raderas därför, och
+raderingen tar vektorn med sig.
+
+Flaggan sätts av **artefakttypens** `okf_contract.personal_data` vid konceptets
+skapande. Den sätts inte av den som skapar konceptet — den kan inte veta om
+posten bär personuppgifter.
+
+### Två kända gränser
+
+**Kaskadraderingen når bara modeller som ärver `ai.okf.mixin`.** `unlink()`-hooken
+ligger på mixinen. `res.partner` har en artefakttyp men ärver den inte, så
+hooken kan inte nå den — `res.partner` kräver antingen mixinen eller en hook i
+`data_recycle`.
+
+**`knowledge_graphdb` publicerar inte personuppgifter.** Modulen är under
+avveckling (beslut 2026-10-15), men så länge den finns: `exclude_personal_data`
+(default `True`) hoppar över modeller vars artefakttyp deklarerar
+personuppgifter, och `_may_read()` prövar `ir.rule` för den **anropande**
+användaren före publicering. Grafen ligger utanför Odoo och har inga
+åtkomstregler — en personuppgift som publicerats dit kan inte nås av en
+radering här.
+
+### `gdpr_ai` — granskning, inte omkonfigurering
+
+Val av LLM och AI-medarbetare **är** en behandling. `gdpr_ai` läser
+`ai.provider`, `ai.model`, `ai.coworker` och `ai.agent` och producerar en
+granskningsrapport. Den skriver ingenting till dem — en modul som tyst
+omkonfigurerade AI-stacken för att klara sin egen granskning vore värre än
+ingen modul.
 
 ## What `gdpr_inventory` does
 
