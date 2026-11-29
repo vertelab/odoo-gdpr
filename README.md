@@ -11,6 +11,7 @@ Privacy program management for the General Data Protection Regulation (GDPR).
 | `gdpr_portal` | Portal where data subjects see, download and manage their own data |
 | `gdpr_law` | Regulation (EU) 2016/679 as structured, citable data (99 articles, 173 recitals) |
 | `gdpr_law_se` | SFS 2018:218 from the Riksdag, with per-provision periods of force |
+| `gdpr_inventory_templates` | Business-type templates that seed a register — eight verticals, including third-country transfer mechanisms |
 
 ## What `gdpr_law` does
 
@@ -120,3 +121,74 @@ basis and no withdrawn consents therefore restricts nothing — by design.
 
 - Odoo 18.0
 - `mail`, `document_page`, `data_recycle`
+
+## What `gdpr_inventory_templates` does
+
+A fresh installation of `gdpr_inventory` has zero inventories, zero categories
+and zero data types — the first meeting with the module is a blank form. It is
+also a form most people fill in the same way, badly: the purpose is vague, the
+retention period is a guess, and the row that would have mattered is missing.
+
+`law_packages` (in odoo-management-system) answers a neighbouring question —
+*which laws apply to a restaurant?* It does not answer *which processing
+activities does a restaurant perform, and why may it?* Only the second question
+produces an Article 30 register. This module is the second question.
+
+### Delivered verticals
+
+IT operations · consulting · restaurant · construction · workshop (consumer
+vehicle repair) · accounting · insurance broker / investment advice · law firm.
+
+Rows carry purpose, legal basis with the canonical article reference, the
+Swedish qualifier where SFS 2018:218 restricts the ground, the bearing statute,
+categories of data subjects and personal data, recipient categories, retention
+period, restriction method, and the third-country transfer mechanism.
+
+### The transfer question
+
+Every row can state which Chapter V mechanism makes its transfer lawful —
+adequacy, SCC, BCR, derogation, or none — whether a transfer impact assessment
+is required, and which supplementary measures make it acceptable.
+
+Two regimes get explicit treatment rather than a hopeful note:
+
+- **United States** — the Data Privacy Framework is an adequacy decision,
+  valid but under appeal (T-553/23 dismissed, C-703/25 P pending). It covers
+  only certified organisations: an uncertified recipient has no adequacy at
+  all, and needs SCC plus a TIA.
+- **China** — no adequacy. One of the three PIPL mechanisms is required, and
+  splitting transfers to stay below a threshold is expressly prohibited.
+
+For a law firm the question is not a compliance chore but a professional duty:
+rule 2.1–2.4 of the Bar Association's rules and 5:6 of the Code of Judicial
+Procedure make the lawyer personally responsible for secrecy, so the
+client-matter row states `transfer_tool = none` with a reason instead of an SCC
+row with a hopeful note. The IT row carries the actual exposure.
+
+Templates carry the *question* and the structure of the answer, never a list of
+named suppliers — a hard-coded supplier list is wrong within a year.
+
+### What it refuses
+
+- A template applied without the officer confirming that purposes and retention
+  periods were reviewed.
+- A row whose article reference disagrees with its legal basis.
+- A retention period of zero on an active row.
+- A transfer mechanism with no third country named (Art. 30.1(e)).
+- A required TIA with no supplementary measures named.
+
+Created inventories start as `draft` and record which template and template row
+produced them. Nothing is activated automatically.
+
+### Verifying the citations
+
+```bash
+python3 gdpr_inventory_templates/scripts/verify_template_laws.py [--online]
+```
+
+Classifies every citation as `OK`, `MYNDIGHET` (AFS/LIVSFS/BFS/…), `ICKE-SFS`
+(DPF decision, SCC, PIPL, CAC rules, professional conduct rules) or `FEL`. Only
+`FEL` fails the run. `--online` additionally probes data.riksdagen.se — note
+that `dok_id` is **not** zero-padded (`sfs-2006-804`), and that designations are
+confused easily (the Working Hours Act is 1982:673; 1982:80 is the Employment
+Protection Act).
