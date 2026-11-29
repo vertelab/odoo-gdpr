@@ -132,7 +132,8 @@ class TestGdprProcessor(common.TransactionCase):
         if "agreement" in self.env:
             self.skipTest("agreement module is installed in this database")
         self.assertEqual(processor.agreement_state, "missing")
-        with self.assertRaises(Exception):
+        from odoo.exceptions import UserError
+        with self.assertRaises(UserError):
             processor.action_open_agreements()
 
     # ── Article 30.2 ──────────────────────────────────────────────
