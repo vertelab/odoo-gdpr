@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gdpr_ai_review_list" model="ir.ui.view">
+        <field name="name">gdpr.ai.review.list</field>
+        <field name="model">gdpr.ai.review</field>
+        <field name="arch" type="xml">
+            <list string="AI Reviews">
+                <field name="name"/>
+                <field name="review_date"/>
+                <field name="reviewer_id"/>
+                <field name="finding_count"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gdpr_ai_review_form" model="ir.ui.view">
+        <field name="name">gdpr.ai.review.form</field>
+        <field name="model">gdpr.ai.review</field>
+        <field name="arch" type="xml">
+            <form string="AI Review">
+                <header>
+                    <button name="action_run" type="object"
+                            string="Run the review" class="btn-primary"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="review_date"/>
+                            <field name="reviewer_id"/>
+                        </group>
+                        <group>
+                            <field name="finding_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Findings" name="findings">
+                            <field name="finding_ids">
+                                <list editable="bottom">
+                                    <field name="severity"/>
+                                    <field name="finding_type"/>
+                                    <field name="subject"/>
+                                    <field name="detail"/>
+                                    <field name="acknowledged"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gdpr_ai_review" model="ir.actions.act_window">
+        <field name="name">AI Reviews</field>
+        <field name="res_model">gdpr.ai.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No AI review yet</p>
+            <p>
+                Choosing an LLM and a coworker is a processing activity. Run a
+                review to see which provider sees what, whether an agreement is
+                recorded, and which tools can reach personal data.
+            </p>
+        </field>
+    </record>
+</odoo>

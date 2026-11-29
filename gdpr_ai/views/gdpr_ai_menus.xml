@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_gdpr_ai_review"
+              name="AI Review"
+              parent="gdpr_inventory.menu_gdpr"
+              action="action_gdpr_ai_review"
+              sequence="15"
+              groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+</odoo>
