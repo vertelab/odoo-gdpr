@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The templates sit next to the register, not above it: a menu item is a
+         claim about importance, and a template is a starting point. -->
+    <menuitem id="menu_gdpr_inventory_template"
+              name="Inventory Templates"
+              parent="gdpr_inventory.menu_gdpr"
+              action="action_gdpr_inventory_template"
+              sequence="5"
+              groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+
+    <menuitem id="menu_gdpr_inventory_template_line"
+              name="Template Rows"
+              parent="gdpr_inventory.menu_gdpr_config"
+              action="action_gdpr_inventory_template_line"
+              sequence="40"
+              groups="gdpr_inventory.group_gdpr_manager"/>
+</odoo>

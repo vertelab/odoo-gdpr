@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gdpr_inventory_template_wizard_form" model="ir.ui.view">
+        <field name="name">gdpr.inventory.template.wizard.form</field>
+        <field name="model">gdpr.inventory.template.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Inventories from a Template">
+                <div class="alert alert-warning" role="alert">
+                    <strong>These are start points.</strong>
+                    Each row becomes a <em>draft</em> inventory. Review the purpose
+                    and the retention period against the actual business before
+                    activating anything — an inventory that looks complete but is
+                    wrong is worse than none.
+                </div>
+                <group>
+                    <group>
+                        <field name="business_type"/>
+                        <field name="employee_count"/>
+                    </group>
+                    <group>
+                        <field name="template_id" invisible="not template_id"/>
+                        <field name="line_count"/>
+                        <field name="excluded_count"
+                               help="Rows hidden because the requirement only applies from a higher headcount."/>
+                    </group>
+                </group>
+                <separator string="Processing Activities"/>
+                <p class="text-muted" invisible="not excluded_count">
+                    <field name="excluded_count"/> row(s) are hidden because they
+                    apply from a higher employee count than stated above.
+                </p>
+                <field name="line_ids" nolabel="1">
+                    <list>
+                        <field name="name"/>
+                        <field name="article_ref"/>
+                        <field name="retention_months"/>
+                        <field name="role"/>
+                        <field name="transfer_tool"/>
+                        <field name="relevance_note" optional="show"/>
+                    </list>
+                </field>
+                <separator string="Confirmation"/>
+                <field name="reviewed"/>
+                <footer>
+                    <button name="action_create" type="object" string="Create Draft Inventories"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gdpr_inventory_template_wizard" model="ir.actions.act_window">
+        <field name="name">Create Inventories from a Template</field>
+        <field name="res_model">gdpr.inventory.template.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

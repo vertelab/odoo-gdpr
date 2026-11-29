@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Baseline registers shared by every business type.
+
+     A template row with an empty category or no data types produces the same
+     empty inventory that gdpr_inventory already produces on its own. These are
+     CONTENT, not mechanics — that is why they live here and not in
+     gdpr_inventory, which must stay installable without them.
+
+     noupdate="1" for two reasons: a customer who renames "Kund" to
+     "Kundregister" must not get it renamed back on upgrade, and a second
+     installation must not duplicate the rows.
+
+     Deactivated, never deleted: gdpr.inventory.category is required and the
+     One2many inverse is `category`, so a delete of a category in use raises
+     psycopg2's restrict error. active=False is the supported way out. -->
+<odoo>
+    <data noupdate="1">
+
+        <!-- ── Categories ──────────────────────────────────────── -->
+        <record id="gdpr_category_customer" model="gdpr.category">
+            <field name="sequence">10</field>
+            <field name="name">Kund</field>
+            <field name="description">Uppgifter om kunder och deras kontaktpersoner.</field>
+        </record>
+        <record id="gdpr_category_supplier" model="gdpr.category">
+            <field name="sequence">20</field>
+            <field name="name">Leverantör</field>
+            <field name="description">Uppgifter om leverantörer och deras kontaktpersoner.</field>
+        </record>
+        <record id="gdpr_category_employee" model="gdpr.category">
+            <field name="sequence">30</field>
+            <field name="name">Anställd</field>
+            <field name="description">Uppgifter om anställda och uppdragstagare.</field>
+        </record>
+        <record id="gdpr_category_visitor" model="gdpr.category">
+            <field name="sequence">40</field>
+            <field name="name">Besökare</field>
+            <field name="description">Uppgifter om besökare i lokal eller på webbplats.</field>
+        </record>
+        <record id="gdpr_category_website" model="gdpr.category">
+            <field name="sequence">50</field>
+            <field name="name">Webbplatsbesökare</field>
+            <field name="description">Trafikdata och identifierare från webbplats och e-tjänster.</field>
+        </record>
+        <record id="gdpr_category_applicant" model="gdpr.category">
+            <field name="sequence">60</field>
+            <field name="name">Ansökande</field>
+            <field name="description">Uppgifter om arbetssökande som inte blev anställda.</field>
+        </record>
+        <record id="gdpr_category_investor_owner" model="gdpr.category">
+            <field name="sequence">70</field>
+            <field name="name">Ägare och företrädare</field>
+            <field name="description">Uppgifter om ägare, styrelse och firmatecknare.</field>
+        </record>
+
+        <!-- ── Data subjects ───────────────────────────────────── -->
+        <!-- gdpr_data_subject_customer is shipped by gdpr_inventory: it is the
+             default for data_subject_ids. Do not duplicate it here. -->
+        <record id="gdpr_subject_employee" model="gdpr.subject">
+            <field name="name">Anställda</field>
+        </record>
+        <record id="gdpr_subject_supplier_contact" model="gdpr.subject">
+            <field name="name">Leverantörskontakter</field>
+        </record>
+        <record id="gdpr_subject_visitor" model="gdpr.subject">
+            <field name="name">Besökare</field>
+        </record>
+        <record id="gdpr_subject_applicant" model="gdpr.subject">
+            <field name="name">Arbetssökande</field>
+        </record>
+        <record id="gdpr_subject_child" model="gdpr.subject">
+            <field name="name">Barn</field>
+        </record>
+        <record id="gdpr_subject_owner_representative" model="gdpr.subject">
+            <field name="name">Ägare och företrädare</field>
+        </record>
+
+        <!-- ── Data types ──────────────────────────────────────── -->
+        <record id="gdpr_data_type_identifier" model="gdpr.data_type">
+            <field name="name">Identifierare</field>
+        </record>
+        <record id="gdpr_data_type_contact" model="gdpr.data_type">
+            <field name="name">Kontaktuppgifter</field>
+        </record>
+        <record id="gdpr_data_type_financial" model="gdpr.data_type">
+            <field name="name">Ekonomiska uppgifter</field>
+        </record>
+        <record id="gdpr_data_type_employment" model="gdpr.data_type">
+            <field name="name">Anställningsuppgifter</field>
+        </record>
+        <record id="gdpr_data_type_health" model="gdpr.data_type">
+            <field name="name">Hälsouppgifter</field>
+        </record>
+        <record id="gdpr_data_type_image" model="gdpr.data_type">
+            <field name="name">Bild och video</field>
+        </record>
+        <record id="gdpr_data_type_traffic" model="gdpr.data_type">
+            <field name="name">Trafikdata</field>
+        </record>
+        <record id="gdpr_data_type_freetext" model="gdpr.data_type">
+            <field name="name">Fritext</field>
+        </record>
+        <record id="gdpr_data_type_location" model="gdpr.data_type">
+            <field name="name">Lokalisering</field>
+        </record>
+
+        <!-- ── Recipient categories ────────────────────────────── -->
+        <record id="gdpr_recipient_authority" model="gdpr.recipient_category">
+            <field name="sequence">10</field>
+            <field name="name">Myndighet</field>
+            <field name="description">Skatteverket, Bolagsverket, tillsynsmyndighet med flera.</field>
+        </record>
+        <record id="gdpr_recipient_auditor" model="gdpr.recipient_category">
+            <field name="sequence">20</field>
+            <field name="name">Revisor</field>
+        </record>
+        <record id="gdpr_recipient_processor" model="gdpr.recipient_category">
+            <field name="sequence">30</field>
+            <field name="name">Leverantör och personuppgiftsbiträde</field>
+        </record>
+        <record id="gdpr_recipient_bank" model="gdpr.recipient_category">
+            <field name="sequence">40</field>
+            <field name="name">Bank och betalningsförmedlare</field>
+        </record>
+        <record id="gdpr_recipient_insurer" model="gdpr.recipient_category">
+            <field name="sequence">50</field>
+            <field name="name">Försäkringsbolag</field>
+        </record>
+        <record id="gdpr_recipient_lawyer" model="gdpr.recipient_category">
+            <field name="sequence">60</field>
+            <field name="name">Advokat och ombud</field>
+        </record>
+        <record id="gdpr_recipient_court" model="gdpr.recipient_category">
+            <field name="sequence">70</field>
+            <field name="name">Domstol och motpart</field>
+        </record>
+
+        <!-- ── Security measures (Art. 32) ─────────────────────── -->
+        <record id="gdpr_security_access" model="gdpr.security">
+            <field name="name">Åtkomststyrning</field>
+        </record>
+        <record id="gdpr_security_encryption" model="gdpr.security">
+            <field name="name">Kryptering</field>
+        </record>
+        <record id="gdpr_security_logging" model="gdpr.security">
+            <field name="name">Loggning</field>
+        </record>
+        <record id="gdpr_security_backup" model="gdpr.security">
+            <field name="name">Backup</field>
+        </record>
+        <record id="gdpr_security_pseudonymisation" model="gdpr.security">
+            <field name="name">Pseudonymisering</field>
+        </record>
+        <record id="gdpr_security_training" model="gdpr.security">
+            <field name="name">Utbildning</field>
+        </record>
+
+    </data>
+</odoo>

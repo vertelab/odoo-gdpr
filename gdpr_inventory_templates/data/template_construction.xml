@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Construction / entreprenad. The vertical where the data subjects are mostly
+     OTHER COMPANIES' employees: subcontractors, hired labour and the customer's
+     site staff. ID06 and the work environment act make that processing
+     mandatory, and the accident-reporting row is the one an inspector asks for
+     first. -->
+<odoo>
+    <data noupdate="1">
+
+        <record id="template_construction" model="gdpr.inventory.template">
+            <field name="name">Bygg och entreprenad</field>
+            <field name="business_type">construction</field>
+            <field name="size_category">small</field>
+            <field name="description">Byggprojekt med underentreprenörer, ID06, tidrapportering och arbetsmiljörapportering. Personuppgifterna tillhör ofta andra företags anställda.</field>
+        </record>
+
+        <record id="con_uppdrag" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_construction"/>
+            <field name="sequence">10</field>
+            <field name="name">Kund- och uppdragsdata</field>
+            <field name="purpose_limitation">Genomföra bygguppdrag och dokumentera beställning, besiktning och överlämning.</field>
+            <field name="relevance_note">Beställarens kontaktpersoner och besiktningsmän är personuppgifter. Besiktningsprotokoll sparas länge eftersom ansvarstiden är tio år.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, backup</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="con_id06" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_construction"/>
+            <field name="sequence">20</field>
+            <field name="name">ID06 och behörigheter på arbetsplatsen</field>
+            <field name="purpose_limitation">Kontrollera att alla som vistas på arbetsplatsen har rätt behörighet och utbildning.</field>
+            <field name="relevance_note">ID06-kortet identifierar individen och loggar in- och utpassering. Det är personuppgiftsbehandling om underentreprenörers personal, inte om vår egen — och vi är ansvarig för den.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1977:1160</field>
+            <field name="category_id" ref="gdpr_category_visitor"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee'),ref('gdpr_subject_supplier_contact'),ref('gdpr_subject_visitor')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_employment'),ref('gdpr_data_type_location')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="con_tid" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_construction"/>
+            <field name="sequence">30</field>
+            <field name="name">Tidrapportering och löneunderlag</field>
+            <field name="purpose_limitation">Beräkna lön och fakturera nedlagd tid per projekt.</field>
+            <field name="relevance_note">Tidrapportering på byggprojekt sker ofta via app med position. Positionsdata är en personuppgift som går utöver vad löneberäkningen kräver — fråga om den behövs.</field>
+            <field name="legal_source_ref">1982:673</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_location')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="con_ue" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_construction"/>
+            <field name="sequence">40</field>
+            <field name="name">Underentreprenörer och inhyrd personal</field>
+            <field name="purpose_limitation">Teckna avtal med underentreprenörer och kontrollera att de uppfyller krav på skatt, försäkring och arbetsmiljö.</field>
+            <field name="relevance_note">Kontroll av F-skatt och kollektivavtal kräver personuppgifter om företrädare. Vid kedja av underentreprenörer är det lätt att tappa vem som är ansvarig för vilken uppgift.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_supplier"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_supplier_contact'),ref('gdpr_subject_owner_representative')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial'),ref('gdpr_data_type_employment')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_auditor')])]"/>
+            <field name="retention_months">36</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="con_olycka" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_construction"/>
+            <field name="sequence">50</field>
+            <field name="name">Olycks- och tillbudsrapportering</field>
+            <field name="purpose_limitation">Utreda olyckor och tillbud samt anmäla allvarliga händelser till Arbetsmiljöverket.</field>
+            <field name="relevance_note">Arbetsmiljölagen (1977:1160) och AFS 2023:12 kräver rapportering. En olycksrapport innehåller hälsouppgifter och är en särskild kategori — den får inte gallras med samma rutin som övriga personaluppgifter.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1977:1160</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee'),ref('gdpr_subject_supplier_contact')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_health'),ref('gdpr_data_type_freetext'),ref('gdpr_data_type_image')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_insurer')])]"/>
+            <field name="retention_months">60</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="con_faktura" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_construction"/>
+            <field name="sequence">60</field>
+            <field name="name">Fakturering och betalningsplan</field>
+            <field name="purpose_limitation">Fakturera enligt betalningsplan och uppfylla bokföringsskyldigheten.</field>
+            <field name="relevance_note">Rättslig förpliktelse enligt bokföringslagen (1999:1078). Byggprojekt har ofta delbetalningar som spänner över flera räkenskapsår.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1999:1078</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_contact')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_auditor'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, backup</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="con_garanti" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_construction"/>
+            <field name="sequence">70</field>
+            <field name="name">Garanti och eftermarknad</field>
+            <field name="purpose_limitation">Hantera garantiärenden och reklamationer efter överlämning.</field>
+            <field name="relevance_note">Garantiärenden kopplar en person till en fastighet under lång tid. Fristen måste motsvara ansvarstiden, inte kundrelationen.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_freetext'),ref('gdpr_data_type_image')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_insurer')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="con_telematik" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_construction"/>
+            <field name="sequence">80</field>
+            <field name="name">Maskin- och fordonspositionering</field>
+            <field name="purpose_limitation">Planera transporter och följa upp maskinanvändning.</field>
+            <field name="relevance_note">Telematik i maskiner och fordon kan identifiera föraren. Det gör en driftsuppgift till en personuppgift om anställd — och i praktiken en form av övervakning som kräver information och intresseavvägning.</field>
+            <field name="legal_source_ref">1977:1160</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_legitimate_interest"/>
+            <field name="article_ref">6.1(f)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_location'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_traffic')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">12</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Pseudonymisering, åtkomststyrning</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">Aggregerade driftstimmar lagras; positionshistorik raderas efter 30 dagar; leverantören får inte använda datan för egen analys.</field>
+            <field name="transfer_note">Tillverkarens telematikplattform är ofta amerikansk. Utan DPF-certifiering krävs SCC + TIA, och positionsdata är den känsligaste delen.</field>
+        </record>
+
+    </data>
+</odoo>

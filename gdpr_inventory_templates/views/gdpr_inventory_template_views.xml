@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══ Template: list ══════════════════════════════════════════ -->
+    <record id="view_gdpr_inventory_template_list" model="ir.ui.view">
+        <field name="name">gdpr.inventory.template.list</field>
+        <field name="model">gdpr.inventory.template</field>
+        <field name="arch" type="xml">
+            <list string="Inventory Templates">
+                <field name="business_type"/>
+                <field name="name"/>
+                <field name="law_count"/>
+                <field name="size_category" optional="hide"/>
+                <field name="law_package_name" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ Template: form ══════════════════════════════════════════ -->
+    <record id="view_gdpr_inventory_template_form" model="ir.ui.view">
+        <field name="name">gdpr.inventory.template.form</field>
+        <field name="model">gdpr.inventory.template</field>
+        <field name="arch" type="xml">
+            <form string="Inventory Template">
+                <sheet>
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Startpunkt — granska före publicering.</strong>
+                        Mallen beskriver de behandlingar en verksamhet av den här
+                        typen vanligen utför. Den är inte en färdig artikel
+                        30-post. Ändamål, rättslig grund och lagringstid ska
+                        prövas mot den faktiska verksamheten innan
+                        inventeringarna aktiveras.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="Template name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="business_type"/>
+                            <field name="size_category"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="law_count"/>
+                            <field name="law_package_name" invisible="not law_package_id"/>
+                            <button name="action_open_law_package" type="object"
+                                    string="Open Law Package" class="btn-link"
+                                    icon="fa-external-link"
+                                    invisible="not law_package_id"
+                                    help="Opens the bpm.law.package with the same business type. Which laws apply is a different question from which processing activities take place — this is the bridge between them."/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="What this business type does with personal data"/>
+                    </group>
+                    <notebook>
+                        <page string="Processing Activities">
+                            <field name="line_ids">
+                                <list editable="bottom"
+                                      decoration-danger="transfer_tool == 'none' and third_country_ids"
+                                      decoration-warning="transfer_tia_required">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="article_ref"/>
+                                    <field name="retention_months"/>
+                                    <field name="role"/>
+                                    <field name="transfer_tool"/>
+                                    <field name="third_country_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="min_employees" optional="hide"/>
+                                    <field name="active" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Template: search ════════════════════════════════════════ -->
+    <record id="view_gdpr_inventory_template_search" model="ir.ui.view">
+        <field name="name">gdpr.inventory.template.search</field>
+        <field name="model">gdpr.inventory.template</field>
+        <field name="arch" type="xml">
+            <search string="Inventory Templates">
+                <field name="name"/>
+                <field name="business_type"/>
+                <filter name="group_business_type" string="Business Type"
+                        context="{'group_by': 'business_type'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ Template line: form ═════════════════════════════════════ -->
+    <record id="view_gdpr_inventory_template_line_form" model="ir.ui.view">
+        <field name="name">gdpr.inventory.template.line.form</field>
+        <field name="model">gdpr.inventory.template.line</field>
+        <field name="arch" type="xml">
+            <form string="Processing Activity">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="e.g. Customer register"/></h1>
+                    </div>
+                    <group>
+                        <group string="Purpose">
+                            <field name="template_id"/>
+                            <field name="sequence"/>
+                            <field name="category_id"/>
+                            <field name="role"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Legal Basis">
+                            <field name="lawsection_id"/>
+                            <field name="article_ref"/>
+                            <field name="national_law_ref"/>
+                            <field name="min_employees"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="purpose_limitation" placeholder="Why is this processing performed?"/>
+                    </group>
+                    <group>
+                        <field name="relevance_note" placeholder="Why does this processing occur in this business type? Read by the officer before applying the row."/>
+                    </group>
+                    <notebook>
+                        <page string="Article 30">
+                            <group>
+                                <group string="Data Subjects and Data">
+                                    <field name="data_subject_ids" widget="many2many_tags"/>
+                                    <field name="data_type_ids" widget="many2many_tags"/>
+                                </group>
+                                <group string="Recipients and Retention">
+                                    <field name="recipient_category_ids" widget="many2many_tags"/>
+                                    <field name="retention_months"/>
+                                    <field name="restrict_method_id"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="security_note" placeholder="Technical and organisational measures (Art. 32)"/>
+                            </group>
+                        </page>
+                        <page string="Third-Country Transfer">
+                            <group>
+                                <group string="Mechanism">
+                                    <field name="transfer_tool"/>
+                                    <field name="third_country_ids" widget="many2many_tags"/>
+                                    <field name="transfer_tia_required"/>
+                                </group>
+                                <group string="Assessment"/>
+                            </group>
+                            <group>
+                                <field name="transfer_supplementary_measures"
+                                       placeholder="What makes the transfer acceptable? Encryption with keys held in the EEA, pseudonymisation, a clause on authority requests…"
+                                       invisible="not transfer_tia_required"/>
+                                <field name="transfer_note"
+                                       placeholder="Which decision or act is relied on, and what happens if it falls?"/>
+                            </group>
+                            <div class="alert alert-info" role="alert">
+                                <p><strong>Adequacy (Art. 45)</strong> needs no TIA, but covers only
+                                organisations that are actually certified. A recipient without
+                                certification has no adequacy at all.</p>
+                                <p><strong>United States</strong> — the Data Privacy Framework is an
+                                adequacy decision, valid but under appeal. Name the decision and
+                                the pending case in the note.</p>
+                                <p><strong>China</strong> — no adequacy. One of the three PIPL
+                                mechanisms is required. Splitting transfers to stay below a
+                                threshold is expressly prohibited.</p>
+                                <p><strong>Not acceptable</strong> is a real answer. Where
+                                professional secrecy forbids the transfer, say so — a hopeful SCC
+                                note is worse than an honest "no".</p>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Actions ═════════════════════════════════════════════════ -->
+    <record id="action_gdpr_inventory_template" model="ir.actions.act_window">
+        <field name="name">Inventory Templates</field>
+        <field name="res_model">gdpr.inventory.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gdpr_inventory_template_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No templates</p>
+            <p>Templates describe the processing activities a business type
+            typically performs — purpose, legal basis, data subjects, recipients,
+            retention and restriction method. Use the "Create from Template"
+            action on the inventory list to seed a register.</p>
+        </field>
+    </record>
+
+    <record id="view_gdpr_inventory_template_line_search" model="ir.ui.view">
+        <field name="name">gdpr.inventory.template.line.search</field>
+        <field name="model">gdpr.inventory.template.line</field>
+        <field name="arch" type="xml">
+            <search string="Template Rows">
+                <field name="name"/>
+                <field name="template_id"/>
+                <field name="article_ref"/>
+                <field name="lawsection_id"/>
+                <separator/>
+                <filter name="line_transfer" string="Transfers"
+                        domain="[('transfer_tool', '!=', 'none')]"/>
+                <filter name="line_tia" string="TIA Required"
+                        domain="[('transfer_tia_required', '=', True)]"/>
+                <filter name="line_processor" string="We Are a Processor"
+                        domain="[('role', '=', 'processor')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="line_group_template" string="Template"
+                            context="{'group_by': 'template_id'}"/>
+                    <filter name="line_group_transfer" string="Transfer Mechanism"
+                            context="{'group_by': 'transfer_tool'}"/>
+                    <filter name="line_group_role" string="Our Role"
+                            context="{'group_by': 'role'}"/>
+                    <filter name="line_group_category" string="Category"
+                            context="{'group_by': 'category_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- The rows as their own list: an officer reviewing a template wants to
+         read the constraints (retention, article_ref, transfer tool) without
+         opening the template form. -->
+    <record id="action_gdpr_inventory_template_line" model="ir.actions.act_window">
+        <field name="name">Template Rows</field>
+        <field name="res_model">gdpr.inventory.template.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gdpr_inventory_template_line_search"/>
+    </record>
+
+</odoo>

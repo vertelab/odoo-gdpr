@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Law firm. The vertical where the transfer question is not a compliance
+     chore but a professional duty.
+
+     Rule 2.1-2.4 of the Bar Association's rules on professional conduct and
+     5:6 of the Code of Judicial Procedure make the lawyer personally
+     responsible for secrecy. Secrecy is not a GDPR concept that can be
+     balanced away by a legitimate interest; it is a duty that limits what may
+     be disclosed and to whom. A cloud service that cannot guarantee that no
+     foreign authority can reach the data is therefore not "risk-managed" — it
+     is incompatible with the duty.
+
+     Consequence for the register: the client-matter row carries
+     transfer_tool = none with an explicit reason, rather than an SCC row with
+     a hopeful note. The IT row carries the transfer question instead, because
+     IT support is where the actual exposure sits.
+
+     Sources cited (none is an SFS):
+       - 1942:740 5:6 (Code of Judicial Procedure) — IS an SFS
+       - Bar Association rules on professional conduct, rules 2.1-2.4
+       - 2017:630 (money laundering) — IS an SFS -->
+<odoo>
+    <data noupdate="1">
+
+        <record id="template_law_firm" model="gdpr.inventory.template">
+            <field name="name">Advokatbyrå</field>
+            <field name="business_type">law_firm</field>
+            <field name="size_category">small</field>
+            <field name="description">Advokatverksamhet med klientakter under tystnadsplikt. Sekretessen begränsar vad som får överföras till molntjänster och till vilka — det gör tredjelandsfrågan till en yrkesetisk fråga, inte bara en GDPR-fråga.</field>
+        </record>
+
+        <!-- 1. Klientregister -->
+        <record id="lf_klient" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_law_firm"/>
+            <field name="sequence">10</field>
+            <field name="name">Klientregister och konflikthantering</field>
+            <field name="purpose_limitation">Registrera klienter och kontrollera intressekonflikter före uppdrag.</field>
+            <field name="relevance_note">Konflikthantering kräver att byrån kan söka motpartens namn i hela klientregistret. Det betyder att uppgifter om en motpart kan finnas i registret utan att vara kund — det ska stå i registret.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1942:740</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_owner_representative')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_court'),ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, kryptering</field>
+            <field name="transfer_tool">none</field>
+            <field name="transfer_note">Klientregistret får inte föras i en tjänst där utländsk myndighet kan få åtkomst utan att advokaten kan vägra. Se ärenderaden för resonemanget.</field>
+        </record>
+
+        <!-- 2. Uppdragsavtal -->
+        <record id="lf_uppdrag" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_law_firm"/>
+            <field name="sequence">20</field>
+            <field name="name">Uppdragsavtal och intresseavvägning</field>
+            <field name="purpose_limitation">Teckna uppdragsavtal och dokumentera bedömningen av klientens intresse.</field>
+            <field name="relevance_note">God advokatsed kräver att advokaten gör en egen bedömning av om uppdraget kan tas. Bedömningen är personuppgiftsbehandling om både klient och motpart.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_freetext'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, kryptering</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 3. Ärendeakter under tystnadsplikt -->
+        <record id="lf_arende" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_law_firm"/>
+            <field name="sequence">30</field>
+            <field name="name">Ärendeakter under tystnadsplikt</field>
+            <field name="purpose_limitation">Utföra uppdraget och dokumentera det under advokatsekretess.</field>
+            <field name="relevance_note">Detta är kärnan i en advokatbyrås register. 5 kap. 6 § rättegångsbalken (1942:740) och god advokatsed 2.1-2.4 gör advokaten personligen ansvarig för tystnaden. Sekretessen är inte en GDPR-avvägning som kan vägas mot ett berättigat intresse — den begränsar vad som får röjas och till vem.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1942:740</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_child'),ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_freetext'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_health'),ref('gdpr_data_type_financial'),ref('gdpr_data_type_image')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_court'),ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, kryptering, loggning, pseudonymisering i fritext där det är möjligt</field>
+            <field name="transfer_tool">none</field>
+            <field name="transfer_tia_required" eval="False"/>
+            <field name="transfer_supplementary_measures"></field>
+            <field name="transfer_note">Ärendeakten får inte överföras till en tjänst där en utländsk myndighet kan få åtkomst utan att advokaten kan vägra. Det är inte en risk som hanteras med kompletterande åtgärder — det är ett hinder. Kravet på leverantören: lagring inom EES, ingen underbiträdeskedja utanför EES, och avtalsrätt att vägra lämna ut uppgifter. Kan leverantören inte det, får ärendeakten stanna i egen eller EES-baserad drift. Källor: 1942:740 5:6; Advokatsamfundets vägledande regler om god advokatsed 2.1-2.4.</field>
+        </record>
+
+        <!-- 4. Domstolshandlingar -->
+        <record id="lf_domstol" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_law_firm"/>
+            <field name="sequence">40</field>
+            <field name="name">Domstolshandlingar och delgivning</field>
+            <field name="purpose_limitation">Lämna in och ta emot handlingar i domstolsprocess.</field>
+            <field name="relevance_note">Domstolshandlingar är en egen ansvarig aktörs dokument, men advokaten förvarar kopior. Rättegångsbalken (1942:740) styr vad som är allmän handling och vad som är sekretessbelagt.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1942:740</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_freetext'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_court')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, kryptering</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 5. Penningtvätt -->
+        <record id="lf_pentvatt" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_law_firm"/>
+            <field name="sequence">50</field>
+            <field name="name">Penningtvätt och kundkännedom</field>
+            <field name="purpose_limitation">Utföra kundkännedomskontroller och rapportera misstänkta transaktioner.</field>
+            <field name="relevance_note">Lagen (2017:630) gäller advokater för vissa uppdrag. Rättslig förpliktelse — och en av få situationer där advokaten får röja något om ett uppdrag.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2017:630</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_owner_representative')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">60</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 6. Klientmedel -->
+        <record id="lf_klientmedel" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_law_firm"/>
+            <field name="sequence">60</field>
+            <field name="name">Klientmedel och redovisning</field>
+            <field name="purpose_limitation">Förvalta klientmedel och redovisa dem enligt Advokatsamfundets föreskrifter.</field>
+            <field name="relevance_note">Klientmedelsredovisningen är en egen bokföring med egna regler och egen tillsyn. Den innehåller ekonomiska uppgifter om både klient och motpart.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1999:1078</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank'),ref('gdpr_recipient_auditor')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, backup</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 7. Anställda -->
+        <record id="lf_anstallda" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_law_firm"/>
+            <field name="sequence">70</field>
+            <field name="name">Anställda och biträdande jurister</field>
+            <field name="purpose_limitation">Administrera anställning, lön och behörighet att företräda klient.</field>
+            <field name="relevance_note">Biträdande jurister och advokater har olika behörighet och olika tystnadsplikt. Behörighetsstyrningen är därför både en HR- och en sekretessfråga.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, utbildning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 8. IT-drift och molntjänster — where the exposure actually sits -->
+        <record id="lf_it" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_law_firm"/>
+            <field name="sequence">80</field>
+            <field name="name">IT-drift, e-post och molntjänster</field>
+            <field name="purpose_limitation">Driva byråns system, e-post och dokumenthantering.</field>
+            <field name="relevance_note">Det här är raden där tredjelandsfrågan faktiskt avgörs. En amerikansk e-posttjänst, en kinesisk översättningstjänst eller ett amerikanskt ärendehanteringssystem är inte bara en överföring — det är en fråga om advokaten kan uppfylla tystnadsplikten. Biträdesbedömning krävs: leverantören måste vara personuppgiftsbiträde med instruktionsrätt, och kedjan av underbiträden måste vara känd.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1942:740</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_freetext'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_contact')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, kryptering, loggning</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')]),ref('base.cn')]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">End-to-end-kryptering där nyckeln ligger hos byrån och inte hos leverantören; leverantören kan inte dekryptera och kan inte svara på en myndighetsbegäran med klartext; underbiträdeslista granskas och godkänns skriftligt; avtalsrätt att vägra lämna ut och att avsluta omedelbart.</field>
+            <field name="transfer_note">USA: DPF-adekvensbeslut 2023/1795 kan bara användas om leverantören är DPF-certifierad — kontrollera listan, den gäller inte automatiskt. DPF överklagas i C-703/25 P, så SCC + TIA hålls som reserv. Kina: ingen adekvans. PIPL kräver CAC:s säkerhetsbedömning, registrerat standardavtal enligt 个人信息出境标准合同办法, eller certifiering. Standardavtalsvägen kräver att byrån inte är KII-operatör, under 1 miljon registrerade, under 100 000 överförda sedan 1 januari föregående år och under 10 000 känsliga uppgifter — och volymdelning för att komma under tröskeln är uttryckligen förbjuden. För advokatbyrån gäller därutöver: en kinesisk underleverantör av översättning eller IT är personuppgiftsbiträde, instruktionsrätten måste vara skriftlig, och om leverantören inte kan garantera att data inte lämnas ut till myndighet får ärendeakten inte läggas där. Källor: 2016/679 kap. V; 2023/1795; 2021/914; EDPB Rekommendation 01/2020; 中华人民共和国个人信息保护法; 个人信息出境标准合同办法; 促进和规范数据跨境流动规定; 1942:740 5:6; god advokatsed 2.1-2.4.</field>
+        </record>
+
+    </data>
+</odoo>

@@ -108,6 +108,14 @@
          it just has no national qualifier yet. -->
     <function model="gdpr.lawsection" name="_link_national_law"/>
 
+    <!-- The default data subject. It used to live only in gdpr_demo.xml, so
+         _default_subject_ids() resolved to nothing in any installation
+         without demo mode: a silent empty default on a field that Article 30
+         expects to be filled. The subject is content, not demo data. -->
+    <record id="gdpr_data_subject_customer" model="gdpr.subject">
+      <field name="name">Kunder</field>
+    </record>
+
     <record id="restrict_method_erase" model="gdpr.restrict_method">
       <field name="name">Radera</field>
       <field name="type">erase</field>

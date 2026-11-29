@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restaurant. Two things make this vertical different: the cash register act
+     (2007:592) forces retention of transaction data that has nothing to do with
+     the guest relationship, and allergen information is health data about a
+     named guest. -->
+<odoo>
+    <data noupdate="1">
+
+        <record id="template_restaurant" model="gdpr.inventory.template">
+            <field name="name">Restaurang</field>
+            <field name="business_type">restaurant</field>
+            <field name="size_category">micro</field>
+            <field name="description">Bokningar, servering, kassa och personal. Allergiuppgifter och kassaregister är de två behandlingar som oftast saknas i registret men som är obligatoriska.</field>
+        </record>
+
+        <record id="rest_bokning" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_restaurant"/>
+            <field name="sequence">10</field>
+            <field name="name">Bordsbokning och gästregister</field>
+            <field name="purpose_limitation">Ta emot och bekräfta bordsbokningar samt hantera avbokningar.</field>
+            <field name="relevance_note">Bokningssystemet samlar namn, telefon och ibland e-post. En no-show-historik är en personuppgift om gästen som måste ha ett ändamål.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">12</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">Bokningsdata lagras i EU-region om leverantören erbjuder det; annars avtalsklausul om myndighetsbegäran och begränsad underbiträdeslista.</field>
+            <field name="transfer_note">Bokningssystemet är ofta en amerikansk SaaS-tjänst. Kontrollera DPF-certifiering; utan den krävs SCC + TIA.</field>
+        </record>
+
+        <record id="rest_kassa" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_restaurant"/>
+            <field name="sequence">20</field>
+            <field name="name">Kassaregister och försäljningsdata</field>
+            <field name="purpose_limitation">Uppfylla kravet på kassaregister och redovisa försäljning till Skatteverket.</field>
+            <field name="relevance_note">Skatteregler för kassaregister (2007:592) tvingar fram lagring av varje transaktion. Fristen är lagstadgad och får inte kortas av en gallringsrutin — det är den vanligaste konflikten mellan GDPR och skattelag.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2007:592</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, backup</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="rest_kort" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_restaurant"/>
+            <field name="sequence">30</field>
+            <field name="name">Kortbetalning</field>
+            <field name="purpose_limitation">Ta emot betalning med kort.</field>
+            <field name="relevance_note">Kortinlösaren är personuppgiftsbiträde eller egen ansvarig beroende på avtal. Restaurangen ska aldrig lagra kortnummer — det gör inlösaren.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">12</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="rest_allergi" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_restaurant"/>
+            <field name="sequence">40</field>
+            <field name="name">Allergi- och specialkostuppgifter</field>
+            <field name="purpose_limitation">Servera säker mat till gäster med allergi eller specialkost.</field>
+            <field name="relevance_note">En allergiuppgift är en hälsouppgift och därmed en särskild kategori (Art. 9). Den får inte behandlas på berättigat intresse — samtycke eller nödvändighet för att skydda vitala intressen krävs.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_consent"/>
+            <field name="article_ref">6.1(a)</field>
+            <field name="national_law_ref">2018:218 2 kap. 4 §</field>
+            <field name="legal_source_ref">2006:804</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_child')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_health'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">1</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="rest_personal" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_restaurant"/>
+            <field name="sequence">50</field>
+            <field name="name">Personal, schema och arbetstid</field>
+            <field name="purpose_limitation">Planera bemanning och följa arbetstidslagen.</field>
+            <field name="relevance_note">Arbetstidslagen (1982:673) kräver att arbetad tid registreras. Scheman och frånvaro är personuppgifter om anställda, inklusive eventuell läkarintygshantering.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1982:673</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_health')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, utbildning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="rest_kamera" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_restaurant"/>
+            <field name="sequence">60</field>
+            <field name="name">Kamerabevakning i lokal</field>
+            <field name="purpose_limitation">Förebygga och utreda brott i serveringslokalen och vid kassan.</field>
+            <field name="relevance_note">Kamerabevakningslagen (2018:1200) gäller. En kamera som ser gästytan kräver beslut om tillstånd i vissa fall och alltid tydlig information vid entrén.</field>
+            <field name="legal_source_ref">2018:1200</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_legitimate_interest"/>
+            <field name="article_ref">6.1(f)</field>
+            <field name="category_id" ref="gdpr_category_visitor"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_employee'),ref('gdpr_subject_visitor')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_image'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">2</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, kryptering, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="rest_leverantor" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_restaurant"/>
+            <field name="sequence">70</field>
+            <field name="name">Leverantörer och inköp</field>
+            <field name="purpose_limitation">Beställa varor och hantera leverantörsavtal.</field>
+            <field name="relevance_note">Livsmedelslagen (2006:804) kräver spårbarhet i leverantörskedjan. Leverantörsregistret är både en affärsuppgift och ett spårbarhetskrav.</field>
+            <field name="legal_source_ref">2006:804</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_supplier"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_supplier_contact')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_auditor')])]"/>
+            <field name="retention_months">36</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+    </data>
+</odoo>

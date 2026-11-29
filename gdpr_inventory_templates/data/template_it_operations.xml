@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IT operations. The processing is mostly B2B contact data, but the shape is
+     set by two things the other verticals do not have: remote access to customer
+     systems (which is processing on the customer's behalf, not on our own) and
+     telemetry that realistically lands in a hyperscaler outside the EEA. -->
+<odoo>
+    <data noupdate="1">
+
+        <record id="template_it_operations" model="gdpr.inventory.template">
+            <field name="name">IT-drift</field>
+            <field name="business_type">it_operations</field>
+            <field name="size_category">small</field>
+            <field name="description">Drift av kundsystem, support och övervakning. Behandlingen är till stor del personuppgiftsbiträdesarbete åt kunden, med egen personuppgiftsbehandling för avtal, fakturering och personal.</field>
+        </record>
+
+        <!-- 1. Kundregister -->
+        <record id="it_customer_register" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_it_operations"/>
+            <field name="sequence">10</field>
+            <field name="name">Kundregister och kontaktpersoner</field>
+            <field name="purpose_limitation">Administrera kundavtal, kontaktpersoner och beställningar.</field>
+            <field name="relevance_note">All driftverksamhet har ett kundregister. Behandlingen gäller kontaktpersoner hos kundföretag, inte kundens slutkunder.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="national_law_ref"></field>
+            <field name="legal_source_ref">1915:218</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">36</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 2. Support och ärendehantering -->
+        <record id="it_support" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_it_operations"/>
+            <field name="sequence">20</field>
+            <field name="name">Support och ärendehantering</field>
+            <field name="purpose_limitation">Hantera supportärenden och incidenter, inklusive felsökning i kundens miljö.</field>
+            <field name="relevance_note">Supportärenden innehåller ofta fri text från slutanvändare och skärmdumpar. Det är här personuppgifter från kundens verksamhet först hamnar hos oss.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_freetext'),ref('gdpr_data_type_image')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, pseudonymisering i ärendetext</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">Ärendetexter lagras i EU-region; kryptering i vila med nyckel i EU; avtalsklausul om myndighetsbegäran och om underbiträden.</field>
+            <field name="transfer_note">Ärendesystemet är en amerikansk SaaS-tjänst. Om leverantören är DPF-certifierad kan adekvansbeslut 2023/1795 användas i stället — kontrollera certifieringen, den gäller bara anslutna organisationer. DPF överklagas i C-703/25 P, så SCC + TIA hålls som reserv.</field>
+        </record>
+
+        <!-- 3. Fjärråtkomst -->
+        <record id="it_remote_access" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_it_operations"/>
+            <field name="sequence">30</field>
+            <field name="name">Fjärråtkomst och sessionsloggning</field>
+            <field name="purpose_limitation">Ge support åtkomst till kundens system och spåra vem som gjorde vad.</field>
+            <field name="relevance_note">Fjärråtkomst innebär att tekniker kan se personuppgifter i kundens system. Sessionsloggen är både en säkerhetsåtgärd och en personuppgift i sig.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_traffic')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">12</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, kryptering</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 4. Övervakning -->
+        <record id="it_monitoring" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_it_operations"/>
+            <field name="sequence">40</field>
+            <field name="name">Övervakning och telemetri</field>
+            <field name="purpose_limitation">Upptäcka driftstörningar och säkerhetsincidenter i kundens miljö.</field>
+            <field name="relevance_note">Övervakningsdata kan innehålla IP-adresser och användaridentifierare. Behandlingen är nödvändig för tjänsten men är inte uppenbar för den registrerade — därför berättigat intresse med intresseavvägning, inte avtal.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_legitimate_interest"/>
+            <field name="article_ref">6.1(f)</field>
+            <field name="category_id" ref="gdpr_category_website"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_traffic'),ref('gdpr_data_type_location')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">3</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Pseudonymisering, åtkomststyrning</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">IP-adresser trunkeras vid insamling; aggregerade mätvärden lagras i EU; åtkomst till rådata begränsas till driftteam i EU.</field>
+            <field name="transfer_note">Molntjänstens mätvärden kan hamna utanför EEA. Trunkering gör datan mindre identifierande men inte oidentifierbar — TIA krävs ändå.</field>
+        </record>
+
+        <!-- 5. Backup -->
+        <record id="it_backup" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_it_operations"/>
+            <field name="sequence">50</field>
+            <field name="name">Backup och återställning</field>
+            <field name="purpose_limitation">Säkerställa att kundens data kan återställas efter incident.</field>
+            <field name="relevance_note">En backup är en kopia av personuppgifter. Radering i källan raderar inte kopian — det är den vanligaste luckan vid en begäran om radering.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">12</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Kryptering, åtkomststyrning</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">Kryptering med kundspecifik nyckel som vi förvarar i EU; leverantören kan inte dekryptera; gallringsrutin som raderar hela backuppen vid utgång.</field>
+            <field name="transfer_note">Kryptering med nyckel utanför leverantörens kontroll är den enda åtgärden som håller om leverantören är amerikansk och inte DPF-certifierad.</field>
+        </record>
+
+        <!-- 6. Fakturering -->
+        <record id="it_invoicing" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_it_operations"/>
+            <field name="sequence">60</field>
+            <field name="name">Fakturering och bokföring</field>
+            <field name="purpose_limitation">Fakturera kunden och uppfylla bokföringsskyldigheten.</field>
+            <field name="relevance_note">Rättslig förpliktelse enligt bokföringslagen (1999:1078). Grunden är inte avtal — bokföringen måste göras även om avtalet upphör.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1999:1078</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_contact')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_auditor'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, backup</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 7. Anställda -->
+        <record id="it_employees" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_it_operations"/>
+            <field name="sequence">70</field>
+            <field name="name">Anställda och kompetens</field>
+            <field name="purpose_limitation">Administrera anställning, lön, kompetens och behörigheter.</field>
+            <field name="relevance_note">Behörighetshantering är kärnverksamhet i IT-drift: vem har åtkomst till vilket kundsystem. Det gör personalregistret till en säkerhetsfråga, inte bara en HR-fråga.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, utbildning</field>
+            <field name="min_employees">1</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 8. Incidenthantering -->
+        <record id="it_incidents" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_it_operations"/>
+            <field name="sequence">80</field>
+            <field name="name">Incidenthantering och anmälan</field>
+            <field name="purpose_limitation">Hantera personuppgiftsincidenter och anmäla dem till IMY inom 72 timmar.</field>
+            <field name="relevance_note">Art. 33 kräver dokumentation av varje incident, även de som inte anmäls. En IT-drift är den part som först upptäcker incidenten i kundens miljö — och måste underrätta kunden utan dröjsmål (Art. 33.2).</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1982:80</field>
+            <field name="legal_source_ref">2018:218</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_freetext'),ref('gdpr_data_type_traffic')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">60</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 9. Leverantörer -->
+        <record id="it_suppliers" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_it_operations"/>
+            <field name="sequence">90</field>
+            <field name="name">Leverantörs- och biträdesregister</field>
+            <field name="purpose_limitation">Hantera leverantörer, underbiträden och deras avtal.</field>
+            <field name="relevance_note">Ett biträdesregister är ett krav i sig (Art. 30.2) och är det dokument en kund granskar först. Underbiträden kräver skriftligt godkännande.</field>
+            <field name="legal_source_ref">1915:218</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_supplier"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_supplier_contact')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_auditor')])]"/>
+            <field name="retention_months">36</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+    </data>
+</odoo>

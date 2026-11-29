@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accounting firm. Two structural facts shape the register:
+
+     1. The firm is a PROCESSOR for its clients' bookkeeping. The client is the
+        controller; the firm may not use the data for anything the instruction
+        does not cover. That is the row most accounting firms are missing.
+     2. The firm is a CONTROLLER with its own obligations: money laundering
+        (2017:630) forces customer due diligence and five-year retention that
+        outlives the engagement, and BFL (1999:1078) forces seven years of
+        bookkeeping material.
+
+     The money laundering duty is a legal obligation, not consent — a client
+     cannot refuse it. Recording it as consent would make the register wrong. -->
+<odoo>
+    <data noupdate="1">
+
+        <record id="template_accounting" model="gdpr.inventory.template">
+            <field name="name">Redovisningsbyrå</field>
+            <field name="business_type">accounting</field>
+            <field name="size_category">small</field>
+            <field name="description">Bokföring, lön, deklaration och rådgivning åt klienter. Behandlar klienternas personuppgifter som personuppgiftsbiträde och har egna förpliktelser enligt penningtvättslagen och bokföringslagen.</field>
+        </record>
+
+        <!-- 1. Klientregister -->
+        <record id="acc_klient" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_accounting"/>
+            <field name="sequence">10</field>
+            <field name="name">Klientregister och uppdragsavtal</field>
+            <field name="purpose_limitation">Teckna och administrera uppdragsavtal med klienter och deras företrädare.</field>
+            <field name="relevance_note">Klientregistret är byråns eget register som personuppgiftsansvarig — det gäller byråns egen affärsrelation, inte klientens bokföring.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_owner_representative')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, backup</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 2. Bokföringsuppdrag -->
+        <record id="acc_bokforing" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_accounting"/>
+            <field name="sequence">20</field>
+            <field name="name">Bokföringsuppdrag (biträde)</field>
+            <field name="purpose_limitation">Registrera och bevara klientens affärshändelser enligt uppdragsavtalet och bokföringslagen.</field>
+            <field name="relevance_note">Här är byrån personuppgiftsbiträde: klienten är ansvarig, byrån får bara behandla enligt instruktion. Anmärkningsvärt ofta står den här raden inte i byråns eget register, bara i biträdesavtalet.</field>
+            <field name="legal_source_ref">1999:1078</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_employee'),ref('gdpr_subject_supplier_contact')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_auditor')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, backup, kryptering</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">Bokföringsmaterialet lagras i EU-region; klientens räkenskapsinformation exporteras inte till tredjeland utan skriftligt medgivande; leverantören får inte använda datan för egen analys.</field>
+            <field name="transfer_note">Molntjänster för bokföring är ofta amerikanska. Eftersom byrån är biträde måste klienten underrättas om överföringen — instruktionsrätten gäller även underbiträden.</field>
+        </record>
+
+        <!-- 3. Löneunderlag -->
+        <record id="acc_lon" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_accounting"/>
+            <field name="sequence">30</field>
+            <field name="name">Löneunderlag och lönekörning (biträde)</field>
+            <field name="purpose_limitation">Beräkna och betala ut lön åt klientens anställda.</field>
+            <field name="relevance_note">Löneunderlag innehåller personnummer, frånvaro, eventuella läkarintyg och fackliga uppgifter. Det är den känsligaste datan en redovisningsbyrå hanterar, och byrån är biträde.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_financial'),ref('gdpr_data_type_health')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, kryptering, loggning</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">Lönedata lagras i EU-region; åtkomst begränsad till namngiven lönegrupp; kryptering i vila med nyckel hos byrån.</field>
+            <field name="transfer_note">Lönesystemet är ofta en molntjänst med underbiträden i tredjeland. Hälsouppgifter i löneunderlaget gör överföringen extra känslig — TIA ska täcka dem särskilt.</field>
+        </record>
+
+        <!-- 4. Penningtvätt -->
+        <record id="acc_pentvatt" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_accounting"/>
+            <field name="sequence">40</field>
+            <field name="name">Penningtvätt och kundkännedom</field>
+            <field name="purpose_limitation">Utföra kundkännedomskontroller och rapportera misstänkta transaktioner.</field>
+            <field name="relevance_note">Rättslig förpliktelse enligt lagen (2017:630) om åtgärder mot penningtvätt. Kontrollen får inte göras på samtycke — klienten kan inte välja bort den, och att be om samtycke vore vilseledande. Fem års lagring gäller utöver uppdragets längd.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2017:630</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_owner_representative')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_financial'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">60</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+            <field name="min_employees">1</field>
+        </record>
+
+        <!-- 5. Deklaration -->
+        <record id="acc_deklaration" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_accounting"/>
+            <field name="sequence">50</field>
+            <field name="name">Deklaration och skatteförfarande</field>
+            <field name="purpose_limitation">Lämna deklaration och övriga uppgifter till Skatteverket åt klienten.</field>
+            <field name="relevance_note">Skatteförfarandelagen (2011:1244) styr vad som ska lämnas och vem som ansvarar. Byrån är ombud, men uppgifterna är klientens.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2011:1244</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_owner_representative')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 6. Rådgivning -->
+        <record id="acc_radgivning" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_accounting"/>
+            <field name="sequence">60</field>
+            <field name="name">Rådgivning och avtalsgranskning</field>
+            <field name="purpose_limitation">Ge klienten ekonomisk och skattemässig rådgivning samt granska avtal.</field>
+            <field name="relevance_note">Rådgivning är en fri text som kan innehålla uppgifter om klientens privatekonomi och familjeförhållanden. Fristen ska sättas efter uppdragets slut, inte efter avtalets löptid.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_owner_representative')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_freetext'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_lawyer')])]"/>
+            <field name="retention_months">60</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 7. Anställda -->
+        <record id="acc_anstallda" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_accounting"/>
+            <field name="sequence">70</field>
+            <field name="name">Byråns egna anställda</field>
+            <field name="purpose_limitation">Administrera anställning, lön, kompetens och oberoende.</field>
+            <field name="relevance_note">Revisorslagen (2001:883) kräver dokumenterad kompetens och oberoende. Det gör personalregistret till underlag för en lagstadgad kontroll.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, utbildning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 8. Revisor -->
+        <record id="acc_revisor" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_accounting"/>
+            <field name="sequence">80</field>
+            <field name="name">Revisor och granskning</field>
+            <field name="purpose_limitation">Lämna underlag till revisor och hantera granskningsfrågor.</field>
+            <field name="relevance_note">Revisorn är en egen personuppgiftsansvarig för sin granskning, inte ett biträde. Den distinktionen avgör vad byrån får lämna ut och på vilken grund.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2001:883</field>
+            <field name="legal_source_ref">1999:1078</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_contact')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_auditor')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+    </data>
+</odoo>

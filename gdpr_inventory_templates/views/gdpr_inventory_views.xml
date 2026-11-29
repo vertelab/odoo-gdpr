@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══ gdpr.inventory: template trace + transfer tab ══════════ -->
+
+    <record id="view_gdpr_inventory_form_template" model="ir.ui.view">
+        <field name="name">gdpr.inventory.form.template</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='article_30']" position="inside">
+                <group string="Third-Country Transfer">
+                    <field name="transfer_tool"/>
+                    <field name="transfer_tia_required"/>
+                    <field name="transfer_supplementary_measures"
+                           invisible="not transfer_tia_required"
+                           placeholder="Encryption with keys held in the EEA, pseudonymisation, a clause on authority requests…"/>
+                    <field name="transfer_note"
+                           placeholder="Which decision or act is relied on, and what happens if it falls?"/>
+                </group>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Template" name="template" invisible="not template_id">
+                    <group>
+                        <field name="template_id"/>
+                        <field name="template_line_id"/>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        This inventory was created from a template. The row that
+                        produced it is the start point, not the authority — the
+                        register is only as good as the review behind it
+                        (Article 5.2).
+                    </div>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- "Create from Template" on the inventory list. A header button on the
+         list view, so it is reachable before there is anything to select. -->
+    <record id="view_gdpr_inventory_list_template" model="ir.ui.view">
+        <field name="name">gdpr.inventory.list.template</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="%(action_gdpr_inventory_template_wizard)d"
+                            type="action"
+                            string="Create from Template"
+                            groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

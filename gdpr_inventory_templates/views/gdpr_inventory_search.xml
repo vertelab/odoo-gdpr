@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gdpr_inventory_search_transfer" model="ir.ui.view">
+        <field name="name">gdpr.inventory.search.transfer</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/separator[last()]" position="after">
+                <separator/>
+                <filter name="has_transfer" string="Transfers Outside the EEA"
+                        domain="[('transfer_tool', '!=', 'none')]"/>
+                <filter name="needs_tia" string="Needs a TIA"
+                        domain="[('transfer_tia_required', '=', True)]"/>
+                <filter name="from_template" string="From a Template"
+                        domain="[('template_id', '!=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

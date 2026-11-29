@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Consumer vehicle workshop. The data subjects are consumers, so the consumer
+     sales act (2022:260) and the camera surveillance act (2018:1200) matter,
+     and the repair history is a long-lived record linked to a person via the
+     registration number. -->
+<odoo>
+    <data noupdate="1">
+
+        <record id="template_workshop" model="gdpr.inventory.template">
+            <field name="name">Verkstad</field>
+            <field name="business_type">workshop</field>
+            <field name="size_category">micro</field>
+            <field name="description">Konsumentverkstad med reparationshistorik, kamerabevakning och garantiregister. Fordonets registreringsnummer kopplar historiken till en person.</field>
+        </record>
+
+        <record id="ws_kund" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_workshop"/>
+            <field name="sequence">10</field>
+            <field name="name">Kundregister</field>
+            <field name="purpose_limitation">Identifiera kunden, fordonet och kontaktvägen för reparationen.</field>
+            <field name="relevance_note">Registreringsnumret är fordonets identitet men knyts i praktiken till en person via fordonsregistret. Kombinationen namn + regnummer är en identifierare.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">36</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="ws_reparation" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_workshop"/>
+            <field name="sequence">20</field>
+            <field name="name">Reparationshistorik</field>
+            <field name="purpose_limitation">Dokumentera utförd reparation, använda delar och nästa service.</field>
+            <field name="relevance_note">Reparationshistoriken är verkstadens viktigaste arbetsunderlag och samtidigt en långlivad personuppgift. Den kopplar ägare till fordon över tid och följer ofta med vid ägarbyte.</field>
+            <field name="legal_source_ref">2022:260</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_freetext'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">60</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, backup</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">Reparationshistorik lagras i EU-region; export till fordonstillverkaren begränsas till teknisk data utan kundnamn; avtalsklausul om myndighetsbegäran.</field>
+            <field name="transfer_note">Verkstadsdatorsystemet är ofta kopplat till tillverkarens plattform. Om okrypterad kunddata skickas vidare krävs SCC + TIA, inte bara ett avtal om att det inte sker.</field>
+        </record>
+
+        <record id="ws_kamera" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_workshop"/>
+            <field name="sequence">30</field>
+            <field name="name">Kamerabevakning i verkstad och på uppställningsyta</field>
+            <field name="purpose_limitation">Förebygga stöld och skadegörelse samt utreda skador på kunders fordon.</field>
+            <field name="relevance_note">Kamerabevakningslagen (2018:1200) gäller. Din egen kund är registrerad — bevakningen fångar alltså personer du har en affärsrelation till, inte bara obehöriga.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_legitimate_interest"/>
+            <field name="article_ref">6.1(f)</field>
+            <field name="category_id" ref="gdpr_category_visitor"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_employee'),ref('gdpr_subject_visitor')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_image'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_insurer')])]"/>
+            <field name="retention_months">1</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, kryptering, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="ws_faktura" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_workshop"/>
+            <field name="sequence">40</field>
+            <field name="name">Fakturering och betalning</field>
+            <field name="purpose_limitation">Fakturera reparationskostnaden och följa upp betalning.</field>
+            <field name="relevance_note">Rättslig förpliktelse enligt bokföringslagen (1999:1078). Om försäkringsbolag betalar är de en mottagare som måste anges.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2018:1200</field>
+            <field name="legal_source_ref">1999:1078</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_contact')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_auditor'),ref('gdpr_recipient_bank'),ref('gdpr_recipient_insurer')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, backup</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="ws_personal" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_workshop"/>
+            <field name="sequence">50</field>
+            <field name="name">Anställda och mekanikerkompetens</field>
+            <field name="purpose_limitation">Administrera anställning, lön och behörigheter för arbete på fordon.</field>
+            <field name="relevance_note">Kompetensbevis för elfordon och AC-anläggningar är personuppgifter om anställd som också styr vad verkstaden får utföra.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, utbildning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="ws_leverantor" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_workshop"/>
+            <field name="sequence">60</field>
+            <field name="name">Leverantörer och reservdelar</field>
+            <field name="purpose_limitation">Beställa reservdelar och hantera leverantörsavtal.</field>
+            <field name="relevance_note">En beställning av en del till ett specifikt fordon kan avslöja vilket fordon en person äger. Det gör inköpsdata till en indirekt personuppgift.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_supplier"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_supplier_contact')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_auditor')])]"/>
+            <field name="retention_months">36</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="ws_garanti" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_workshop"/>
+            <field name="sequence">70</field>
+            <field name="name">Garanti och reklamation</field>
+            <field name="purpose_limitation">Hantera garantiärenden och reklamationer enligt konsumentköplagen.</field>
+            <field name="relevance_note">Konsumentköplagen (2022:260) ger reklamationsrätt i tre år. Garantiregistret måste alltså leva längre än den normala kundrelationen — det är lagens frist, inte affärens.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2022:260</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">36</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+    </data>
+</odoo>

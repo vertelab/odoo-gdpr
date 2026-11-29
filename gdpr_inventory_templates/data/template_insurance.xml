@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Insurance broker AND investment advice. One template, because the two are
+     regulated by the same package (2018:1219 insurance distribution, 2007:528
+     securities market) and supervised by the same authority. Two templates with
+     80 % identical rows would be worse than one with an explicit row for each.
+
+     The structural fact: a suitability assessment is not a marketing profile.
+     It is a documented, legally required judgement about a named person's
+     finances and goals, and it must be retained to prove the advice was sound.
+     Consent is the wrong basis — the duty is a legal obligation.
+
+     Health data appears in claims handling and in life/health products. That is
+     a special category (Art. 9) and cannot ride on legitimate interest. -->
+<odoo>
+    <data noupdate="1">
+
+        <record id="template_insurance" model="gdpr.inventory.template">
+            <field name="name">Försäkringsförmedlare och liv-/investeringsrådgivning</field>
+            <field name="business_type">insurance</field>
+            <field name="size_category">small</field>
+            <field name="description">Förmedling av försäkring, lämplighetsbedömning och investeringsrådgivning. Hanterar hälsouppgifter i skadeärenden och ekonomiska förhållanden i rådgivningen — båda med lagstadgad dokumentationsplikt.</field>
+        </record>
+
+        <!-- 1. Kundregister -->
+        <record id="ins_kund" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_insurance"/>
+            <field name="sequence">10</field>
+            <field name="name">Kundregister och behovsanalys</field>
+            <field name="purpose_limitation">Kartlägga kundens försäkringsbehov och dokumentera rådgivningen.</field>
+            <field name="relevance_note">Behovsanalysen är ett lagstadgat underlag enligt försäkringsdistributionslagen (2018:1219), inte en säljanteckning. Den ska sparas för att kunna visa att rådgivningen var korrekt.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2018:1219</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_financial'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_insurer'),ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, kryptering</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">Kunddata lagras i EU-region; förmedlarregistret förs hos försäkringsgivaren, inte hos en amerikansk plattform; avtalsklausul om myndighetsbegäran.</field>
+            <field name="transfer_note">CRM och rådgivningsverktyg är ofta amerikanska SaaS. DPF kan användas om leverantören är certifierad — kontrollera det, annars SCC + TIA.</field>
+        </record>
+
+        <!-- 2. Lämplighetsbedömning -->
+        <record id="ins_lamplighet" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_insurance"/>
+            <field name="sequence">20</field>
+            <field name="name">Lämplighets- och ändamålsenlighetsbedömning</field>
+            <field name="purpose_limitation">Bedöma om en produkt är lämplig för kunden och dokumentera bedömningen.</field>
+            <field name="relevance_note">En lämplighetsbedömning är en lagstadgad, dokumenterad bedömning av en namngiven persons ekonomi och mål. Den kan inte göras på samtycke — kunden kan inte välja bort den och ändå få rådgivning.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2018:1219</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_freetext'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_insurer'),ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, kryptering</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 3. Investeringsrådgivning -->
+        <record id="ins_investering" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_insurance"/>
+            <field name="sequence">30</field>
+            <field name="name">Investeringsrådgivning och kundkategorisering</field>
+            <field name="purpose_limitation">Kategorisera kunden och lämna investeringsrådgivning enligt värdepappersregleringen.</field>
+            <field name="relevance_note">Värdepappersmarknadslagen (2007:528) kräver kundkategorisering och lämplighetstest. Detta är den rad som gör att liv- och investeringsrådgivning kan använda samma mall som försäkringsförmedling — regleringen och tillsynen är densamma.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2007:528</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning, kryptering</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 4. Försäkringsavtal -->
+        <record id="ins_avtal" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_insurance"/>
+            <field name="sequence">40</field>
+            <field name="name">Försäkringsavtal och premieadministration</field>
+            <field name="purpose_limitation">Teckna försäkring och administrera premiebetalning åt kunden.</field>
+            <field name="relevance_note">Försäkringsavtalslagen (2005:104) reglerar parternas skyldigheter. Förmedlaren är inte försäkringsgivare — rollen måste vara tydlig i registret.</field>
+            <field name="legal_source_ref">2005:104</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_insurer'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 5. Skadeanmälan -->
+        <record id="ins_skada" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_insurance"/>
+            <field name="sequence">50</field>
+            <field name="name">Skadeanmälan och hälsouppgifter</field>
+            <field name="purpose_limitation">Anmäla och utreda skada samt lämna underlag till försäkringsgivaren.</field>
+            <field name="relevance_note">En skadeanmälan innehåller hälsouppgifter och är en särskild kategori (Art. 9). Den får inte behandlas på berättigat intresse — nödvändighet för att fullgöra avtal med den registrerade eller rättslig förpliktelse krävs, och förmedlaren är ofta biträde åt försäkringsgivaren här.</field>
+            <field name="legal_source_ref">2005:104</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_child')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_health'),ref('gdpr_data_type_identifier'),ref('gdpr_data_type_freetext'),ref('gdpr_data_type_image')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_insurer'),ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">120</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, kryptering, loggning</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">Skadehandlingar lagras i EU-region; hälsouppgifter pseudonymiseras där det är möjligt; åtkomst begränsad till skadehandläggare; kryptering i vila med nyckel i EU.</field>
+            <field name="transfer_note">Skadesystemet kan vara en amerikansk tjänst. Hälsouppgifter gör överföringen till den känsligaste i hela registret — TIA måste täcka dem särskilt, och DPF-certifiering ska verifieras, inte antas.</field>
+        </record>
+
+        <!-- 6. Penningtvätt -->
+        <record id="ins_pentvatt" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_insurance"/>
+            <field name="sequence">60</field>
+            <field name="name">Penningtvätt och kundkännedom</field>
+            <field name="purpose_limitation">Utföra kundkännedomskontroller enligt penningtvättsreglerna.</field>
+            <field name="relevance_note">Lagen (2017:630) gäller för livförsäkringsförmedling och investeringsrådgivning. Rättslig förpliktelse — inte samtycke.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2017:630</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer'),ref('gdpr_subject_owner_representative')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority')])]"/>
+            <field name="retention_months">60</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 7. Provisioner -->
+        <record id="ins_provision" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_insurance"/>
+            <field name="sequence">70</field>
+            <field name="name">Provisioner och ersättningar</field>
+            <field name="purpose_limitation">Beräkna och redovisa provisioner från försäkringsgivare.</field>
+            <field name="relevance_note">Provisionsdata kopplar en namngiven kund till ett namngivet avtal. Den är både affärsdata och personuppgift, och är det underlag en tillsynsmyndighet granskar vid intressekonflikter.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">2018:1219</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_insurer'),ref('gdpr_recipient_authority'),ref('gdpr_recipient_auditor')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 8. Anställda -->
+        <record id="ins_anstallda" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_insurance"/>
+            <field name="sequence">80</field>
+            <field name="name">Anställda och förmedlarregistrering</field>
+            <field name="purpose_limitation">Administrera anställning och registrera förmedlare hos behörig myndighet.</field>
+            <field name="relevance_note">Förmedlare ska vara registrerade och ha dokumenterad kompetens. Personalregistret är därmed underlag för en lagstadgad registrering, inte bara HR.</field>
+            <field name="legal_source_ref">2018:1219</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, utbildning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <!-- 9. Klagomål -->
+        <record id="ins_klagomal" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_insurance"/>
+            <field name="sequence">90</field>
+            <field name="name">Klagomål och tvist</field>
+            <field name="purpose_limitation">Hantera klagomål och tvist samt svara tillsynsmyndighet.</field>
+            <field name="relevance_note">En tvist kan aktualisera rättsligt bevarande (legal hold). Registret ska säga att gallringen då pausas, inte att fristen förlängs.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_legitimate_interest"/>
+            <field name="article_ref">6.1(f)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_freetext'),ref('gdpr_data_type_identifier')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_lawyer')])]"/>
+            <field name="retention_months">36</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+    </data>
+</odoo>

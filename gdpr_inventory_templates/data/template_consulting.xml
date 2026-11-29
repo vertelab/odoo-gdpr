@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Consulting firm. The shape: the deliverable is the consultant's time, so
+     time reporting and CV data are core processing, not side effects. The firm
+     is also a processor for its customer's project data, which is the row most
+     often missing from a consultant's register. -->
+<odoo>
+    <data noupdate="1">
+
+        <record id="template_consulting" model="gdpr.inventory.template">
+            <field name="name">Konsultbyrå</field>
+            <field name="business_type">consulting</field>
+            <field name="size_category">small</field>
+            <field name="description">Kund- och projektarbete med tidrapportering, offerter och kompetensregister. Behandlar egen kunddata som personuppgiftsansvarig och kundens projektdata som personuppgiftsbiträde.</field>
+        </record>
+
+        <record id="cons_kundprojekt" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_consulting"/>
+            <field name="sequence">10</field>
+            <field name="name">Kund- och projektdata</field>
+            <field name="purpose_limitation">Leverera konsultuppdrag och dokumentera vad som gjorts för kunden.</field>
+            <field name="relevance_note">Projektdata kan innehålla kundens egna personuppgifter. När vi arbetar i kundens system är vi biträde, inte ansvarig — det avgör vad vi får göra med datan.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">processor</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="cons_tid" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_consulting"/>
+            <field name="sequence">20</field>
+            <field name="name">Tidrapportering</field>
+            <field name="purpose_limitation">Fakturera nedlagd tid och följa upp projektets lönsamhet.</field>
+            <field name="relevance_note">Tidrapporten är både underlag för fakturering och en uppgift om arbetstagarens prestation — den är personuppgift om anställd, inte bara om projektet.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, loggning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="cons_faktura" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_consulting"/>
+            <field name="sequence">30</field>
+            <field name="name">Fakturering och bokföring</field>
+            <field name="purpose_limitation">Fakturera kunden och uppfylla bokföringsskyldigheten.</field>
+            <field name="relevance_note">Rättslig förpliktelse enligt bokföringslagen (1999:1078). Fristen styrs av lagen, inte av avtalet.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_obligation"/>
+            <field name="article_ref">6.1(c)</field>
+            <field name="national_law_ref">2018:218 2 kap. 1 §</field>
+            <field name="legal_source_ref">1999:1078</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_financial'),ref('gdpr_data_type_contact')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_auditor'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">84</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, backup</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="cons_cv" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_consulting"/>
+            <field name="sequence">40</field>
+            <field name="name">Kompetens- och CV-register</field>
+            <field name="purpose_limitation">Matcha konsulter mot uppdrag och visa kompetens i anbud.</field>
+            <field name="relevance_note">Konsultens CV skickas ofta till kund i anbud. Det är en överföring av personuppgift till tredje part som konsulten ska känna till.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="cons_offert" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_consulting"/>
+            <field name="sequence">50</field>
+            <field name="name">Offert och avtalshantering</field>
+            <field name="purpose_limitation">Lämna offert, förhandla och ingå avtal.</field>
+            <field name="relevance_note">En offert till en förlorad affär är fortfarande en personuppgift om kontaktpersonen. Den ska gallras, inte ligga kvar i offertarkivet för alltid.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_customer"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_auditor')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="cons_anstallda" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_consulting"/>
+            <field name="sequence">60</field>
+            <field name="name">Anställda och uppdragstagare</field>
+            <field name="purpose_limitation">Administrera anställning, lön och frånvaro.</field>
+            <field name="relevance_note">Konsultbranschen anlitar ofta egenkonsulter. Uppgifter om uppdragstagare är personuppgifter även när de fakturerar via eget bolag.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_contract"/>
+            <field name="article_ref">6.1(b)</field>
+            <field name="category_id" ref="gdpr_category_employee"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_employee')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_employment'),ref('gdpr_data_type_contact'),ref('gdpr_data_type_financial')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_authority'),ref('gdpr_recipient_bank')])]"/>
+            <field name="retention_months">24</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning, utbildning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="cons_sokande" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_consulting"/>
+            <field name="sequence">70</field>
+            <field name="name">Arbetssökande</field>
+            <field name="purpose_limitation">Hantera rekrytering och spara kandidater för framtida uppdrag.</field>
+            <field name="relevance_note">Att spara en ansökan utöver rekryteringen kräver samtycke — berättigat intresse räcker inte för att hålla kvar kandidater på lager.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_consent"/>
+            <field name="article_ref">6.1(a)</field>
+            <field name="national_law_ref">2018:218 2 kap. 4 §</field>
+            <field name="legal_source_ref">1982:80</field>
+            <field name="legal_source_ref">1982:80</field>
+            <field name="category_id" ref="gdpr_category_applicant"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_subject_applicant')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_contact'),ref('gdpr_data_type_employment'),ref('gdpr_data_type_freetext')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">12</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Åtkomststyrning</field>
+            <field name="transfer_tool">none</field>
+        </record>
+
+        <record id="cons_webb" model="gdpr.inventory.template.line">
+            <field name="template_id" ref="template_consulting"/>
+            <field name="sequence">80</field>
+            <field name="name">Webbplatsbesökare och kontaktformulär</field>
+            <field name="purpose_limitation">Ta emot förfrågningar via webbplatsen och mäta besöksstatistik.</field>
+            <field name="relevance_note">Statistikverktyg sätter cookies och samlar IP-adresser. Analysverktyg som placerar data i USA kräver överföringsverktyg även om inget konto skapas.</field>
+            <field name="lawsection_id" ref="gdpr_inventory.lawfullness_legitimate_interest"/>
+            <field name="article_ref">6.1(f)</field>
+            <field name="category_id" ref="gdpr_category_website"/>
+            <field name="role">controller</field>
+            <field name="data_subject_ids" eval="[(6,0,[ref('gdpr_inventory.gdpr_data_subject_customer')])]"/>
+            <field name="data_type_ids" eval="[(6,0,[ref('gdpr_data_type_identifier'),ref('gdpr_data_type_traffic'),ref('gdpr_data_type_contact')])]"/>
+            <field name="recipient_category_ids" eval="[(6,0,[ref('gdpr_recipient_processor')])]"/>
+            <field name="retention_months">14</field>
+            <field name="restrict_method_id" ref="gdpr_inventory.restrict_method_erase"/>
+            <field name="security_note">Pseudonymisering, åtkomststyrning</field>
+            <field name="transfer_tool">scc</field>
+            <field name="third_country_ids" eval="[(6,0,[ref('base.us')])]"/>
+            <field name="transfer_tia_required" eval="True"/>
+            <field name="transfer_supplementary_measures">IP-anonymisering i analysverktyget; server-side-tagging där så är möjligt; innehållsblockering tills samtycke getts för icke-nödvändiga cookies.</field>
+            <field name="transfer_note">Besöksstatistik i amerikansk tjänst. DPF kan användas om leverantören är certifierad; annars SCC + TIA. Samtyckeshanteringen måste vara på plats före mätningen, inte efter.</field>
+        </record>
+
+    </data>
+</odoo>
