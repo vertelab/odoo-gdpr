@@ -14,6 +14,13 @@
                         domain="[('transfer_tia_required', '=', True)]"/>
                 <filter name="from_template" string="From a Template"
                         domain="[('template_id', '!=', False)]"/>
+                <!-- Art. 30.1(e) asks for the recipients AND the third-country
+                     transfer. A row that states a mechanism but names no
+                     country answers half the question — and that is the half
+                     an auditor checks first. -->
+                <filter name="transfer_without_tool"
+                        string="Transfer Stated Without a Mechanism"
+                        domain="[('third_country_ids', '!=', False), ('transfer_tool', '=', 'none')]"/>
             </xpath>
         </field>
     </record>
