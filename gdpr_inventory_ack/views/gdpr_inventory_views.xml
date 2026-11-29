@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gdpr_inventory_form_ack" model="ir.ui.view">
+        <field name="name">gdpr.inventory.form.ack</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Kvitteringar" name="acknowledgements">
+                    <group>
+                        <field name="ack_required_role_ids" widget="many2many_tags"/>
+                        <field name="acknowledgement_count"/>
+                        <field name="acknowledgement_stale_count"
+                               decoration-warning="acknowledgement_stale_count &gt; 0"/>
+                    </group>
+                    <group>
+                        <button name="action_acknowledge_for_employee"
+                                type="object"
+                                string="Registrera kvittering"
+                                class="btn-link"/>
+                        <button name="action_view_acknowledgements"
+                                type="object"
+                                string="Visa alla kvitteringar"
+                                class="btn-link"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
