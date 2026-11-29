@@ -56,8 +56,14 @@ class GdprInventory(models.Model):
     )
     transfer_supplementary_measures = fields.Text(
         string="Supplementary Measures",
-        tracking=True,
-        translate=True,
+        related="transfer_safeguards",
+        store=True,
+        readonly=False,
+        translate=False,
+        help="Mirror of Transfer Safeguards on gdpr.inventory. The canonical "
+             "field lives in gdpr_inventory so that the Article 30 report and "
+             "an installation without this module both work. Written through "
+             "this alias, stored on the canonical field.",
     )
     transfer_note = fields.Text(
         string="Transfer Note",

@@ -267,10 +267,11 @@ class GdprInventoryTemplateLine(models.Model):
              "hide rows a small company is not subject to.",
     )
 
-    document_law_id = fields.Many2one(
-        "document.law", string="Law Record",
-        help="Linked document.law record, when document_law is installed.",
-    )
+    # No document_law_id: a Many2one to a model from an optional module leaves
+    # a dangling reference and a registry warning on every load. The law record
+    # is reached through the law package (D3), which is a string lookup, not a
+    # field. Keep it that way.
+
 
     # ── Constraints ─────────────────────────────────────────
     @api.constrains("retention_months", "active")
