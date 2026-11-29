@@ -12,8 +12,18 @@
             <xpath expr="//page[@name='article_30']" position="inside">
                 <group string="Third-Country Transfer">
                     <field name="transfer_tool"/>
-                    <field name="transfer_tia_required"/>
-                    <field name="transfer_supplementary_measures"
+                    <!-- A TIA is required for an SCC transfer, not for an
+                         adequacy decision: adequacy is the finding that the
+                         country is safe, so there is nothing left to assess.
+                         Showing the field for every mechanism invites a TIA
+                         where none is due. -->
+                    <field name="transfer_tia_required"
+                           invisible="transfer_tool != 'scc'"/>
+                    <!-- The canonical field, not the mirror. Both names store
+                         the same value, and the Article 30 tab already shows
+                         transfer_safeguards higher up — using the mirror here
+                         would put two inputs for one value in the same form. -->
+                    <field name="transfer_safeguards"
                            invisible="not transfer_tia_required"
                            placeholder="Encryption with keys held in the EEA, pseudonymisation, a clause on authority requests…"/>
                     <field name="transfer_note"
