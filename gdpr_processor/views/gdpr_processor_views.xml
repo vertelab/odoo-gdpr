@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══ Processor: list ════════════════════════════════════════ -->
+    <record id="view_gdpr_processor_list" model="ir.ui.view">
+        <field name="name">gdpr.processor.list</field>
+        <field name="model">gdpr.processor</field>
+        <field name="arch" type="xml">
+            <list string="Processors"
+                  decoration-danger="checklist_missing &gt; 0"
+                  decoration-warning="agreement_state in ('expired', 'missing')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="role"/>
+                <field name="parent_id"/>
+                <field name="controller_company_id" groups="base.group_multi_company"/>
+                <field name="country_id"/>
+                <field name="checklist_missing"/>
+                <field name="agreement_state"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ Processor: form ════════════════════════════════════════ -->
+    <record id="view_gdpr_processor_form" model="ir.ui.view">
+        <field name="name">gdpr.processor.form</field>
+        <field name="model">gdpr.processor</field>
+        <field name="arch" type="xml">
+            <form string="Processor">
+                <header>
+                    <button name="action_activate" type="object"
+                            string="Activate" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" options="{'clickable': 1}"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="not checklist_missing">
+                        <field name="checklist_missing"/> of the eight
+                        obligations in Article 28.3 are not agreed. The
+                        agreement must state them — Article 28.3 is a list of
+                        what the contract has to contain.
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="agreement_state not in ('expired', 'missing')">
+                        <strong>Agreement status:</strong>
+                        <field name="agreement_state" class="oe_inline"/>
+                        <span invisible="agreement_state != 'missing'">
+                            — no agreement names this counterparty. Article 28.3
+                            requires a written contract before processing
+                            begins.
+                        </span>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="e.g. Acme Cloud AB"/></h1>
+                    </div>
+                    <group>
+                        <group string="Parties">
+                            <field name="partner_id"/>
+                            <field name="role"/>
+                            <field name="parent_id" invisible="role != 'sub_processor'"/>
+                            <field name="controller_company_id" groups="base.group_multi_company"/>
+                            <field name="country_id"/>
+                        </group>
+                        <group string="Authorisation (Art. 28.2)">
+                            <field name="approval_type"/>
+                            <field name="approved_date"/>
+                            <field name="approved_by_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Processing Activities" name="activities">
+                            <field name="inventory_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="role"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Article 28.3 Terms" name="checklist">
+                            <field name="checklist_ids">
+                                <list editable="bottom">
+                                    <field name="reference" readonly="1"/>
+                                    <field name="obligation" readonly="1"/>
+                                    <field name="state"/>
+                                    <field name="evidence"
+                                           placeholder="Clause or annex in the agreement"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <div class="text-muted mt-2">
+                                The obligation text comes from the stored
+                                regulation corpus, not from this module — it
+                                always reads as Article 28.3 reads today.
+                            </div>
+                            <button name="action_reseed_checklist" type="object"
+                                    string="Add Missing Obligations"
+                                    class="btn-link mt-2"/>
+                        </page>
+                        <page string="Agreements" name="agreements">
+                            <group>
+                                <field name="agreement_state"/>
+                                <button name="action_open_agreements" type="object"
+                                        string="Open Agreements" class="btn-link"
+                                        icon="fa-external-link"/>
+                            </group>
+                            <div class="text-muted">
+                                The agreement's lifecycle — renewal, notice,
+                                termination, signature — is owned by the
+                                agreement module. This register only names the
+                                counterparty and the terms. When that module is
+                                not installed, the button says so.
+                            </div>
+                        </page>
+                        <page string="Sub-processors" name="children"
+                              invisible="role != 'processor'">
+                            <field name="child_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="country_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                            <div class="text-muted">
+                                Article 28.2: a processor may not engage another
+                                processor without prior written authorisation.
+                                Article 28.4: the sub-processor is bound by the
+                                same obligations.
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Processor: search ══════════════════════════════════════ -->
+    <record id="view_gdpr_processor_search" model="ir.ui.view">
+        <field name="name">gdpr.processor.search</field>
+        <field name="model">gdpr.processor</field>
+        <field name="arch" type="xml">
+            <search string="Processors">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="inventory_ids"/>
+                <filter name="processors" string="Processors"
+                        domain="[('role', '=', 'processor')]"/>
+                <filter name="sub_processors" string="Sub-processors"
+                        domain="[('role', '=', 'sub_processor')]"/>
+                <separator/>
+                <filter name="has_missing_points" string="Missing Terms"
+                        domain="[('checklist_missing', '&gt;', 0)]"/>
+                <filter name="no_agreement" string="No Agreement"
+                        domain="[('agreement_state', '=', 'missing')]"/>
+                <separator/>
+                <filter name="group_role" string="Role"
+                        context="{'group_by': 'role'}"/>
+                <filter name="group_country" string="Country"
+                        context="{'group_by': 'country_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ Processor: kanban ══════════════════════════════════════ -->
+    <record id="view_gdpr_processor_kanban" model="ir.ui.view">
+        <field name="name">gdpr.processor.kanban</field>
+        <field name="model">gdpr.processor</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="role">
+                <field name="checklist_missing"/>
+                <field name="agreement_state"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="partner_id"/>
+                        <field name="country_id"/>
+                        <footer>
+                            <span class="badge text-bg-danger"
+                                  t-if="record.checklist_missing.raw_value">
+                                <field name="checklist_missing"/> missing
+                            </span>
+                            <field name="agreement_state" class="float-end"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ══ Actions and menu ═══════════════════════════════════════ -->
+    <record id="action_gdpr_processor" model="ir.actions.act_window">
+        <field name="name">Processors</field>
+        <field name="res_model">gdpr.processor</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_gdpr_processor_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No processors registered</p>
+            <p>Article 28 requires a written contract with every processor, and
+            Article 28.3 lists what it must contain. Register the counterparty
+            here and the eight obligations appear for you to agree — or to
+            record why one does not apply.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gdpr_processor"
+              action="action_gdpr_processor"
+              parent="gdpr_inventory.menu_gdpr"
+              sequence="35"
+              groups="group_gdpr_processor_user,group_gdpr_processor_manager"/>
+
+</odoo>

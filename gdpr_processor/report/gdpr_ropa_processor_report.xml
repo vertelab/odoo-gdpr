@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Article 30.2: the PROCESSOR's own record of processing.
+
+     It is a different register from the controller's Article 30.1 report: the
+     columns are different (the controller is named, not the DPO), and the
+     population is different (only processing activities where we act as
+     processor). Generating one report for both would produce a document that
+     satisfies neither article. -->
+<odoo>
+
+    <record id="action_report_gdpr_ropa_processor" model="ir.actions.report">
+        <field name="name">Record of Processing (Processor, Art. 30.2)</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gdpr_processor.report_ropa_processor</field>
+        <field name="report_file">gdpr_processor.report_ropa_processor</field>
+        <field name="print_report_name">'Article 30.2 register'</field>
+        <field name="binding_model_id" ref="gdpr_inventory.model_gdpr_inventory"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_ropa_processor_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>Record of Processing Activities — Processor</h2>
+                <p class="text-muted">
+                    Article 30.2 GDPR. Only processing activities where we act
+                    as processor are listed.
+                </p>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Processing</th>
+                            <th>Controller (Art. 30.2 a)</th>
+                            <th>Categories of processing (b)</th>
+                            <th>Third-country transfers (c)</th>
+                            <th>Security measures (d)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="inv">
+                            <tr>
+                                <td><span t-field="inv.name"/></td>
+                                <td>
+                                    <span t-field="inv.company_id"/>
+                                    <div class="small text-muted">
+                                        <span t-field="inv.partner_ids"/>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span t-field="inv.purpose_limitation"/>
+                                </td>
+                                <td>
+                                    <span t-field="inv.third_country_ids"/>
+                                    <!-- No transfer_tool here: that field is
+                                         added by gdpr_inventory_templates, and
+                                         this report must render on a database
+                                         that does not have it. The countries
+                                         are the Article 30.2(c) fact. -->
+                                    <div class="small text-muted"
+                                         t-if="inv.transfer_safeguards">
+                                        <span t-field="inv.transfer_safeguards"/>
+                                    </div>
+                                </td>
+                                <td><span t-field="inv.security_of_processing_ids"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <div class="mt-4">
+                    <h4>Processing activities without a named controller</h4>
+                    <p class="text-muted small">
+                        Article 30.2(a) requires the controller to be named. A
+                        processor record without one cannot be shown to a
+                        supervisory authority.
+                    </p>
+                    <ul>
+                        <t t-foreach="docs" t-as="inv">
+                            <li t-if="not inv.partner_ids">
+                                <span t-field="inv.name"/>
+                                — no controller partner recorded
+                            </li>
+                        </t>
+                    </ul>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_ropa_processor">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="gdpr_processor.report_ropa_processor_document"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- The action's model is gdpr.inventory, so `docs` is the recordset of
+         selected inventories. The document template iterates it once. -->
+
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_gdpr_processor_user,gdpr.processor.user,model_gdpr_processor,group_gdpr_processor_user,1,1,1,0
+access_gdpr_processor_manager,gdpr.processor.manager,model_gdpr_processor,group_gdpr_processor_manager,1,1,1,1
+access_gdpr_processor_checklist_user,gdpr.processor.checklist.user,model_gdpr_processor_checklist,group_gdpr_processor_user,1,1,1,0
+access_gdpr_processor_checklist_manager,gdpr.processor.checklist.manager,model_gdpr_processor_checklist,group_gdpr_processor_manager,1,1,1,1
