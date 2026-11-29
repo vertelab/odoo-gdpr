@@ -4,3 +4,4 @@
 from . import gdpr_law_provision
 from . import gdpr_law_source
 from . import gdpr_law_sync
+from . import gdpr_lawsection
