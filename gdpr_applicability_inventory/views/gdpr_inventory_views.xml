@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gdpr_inventory_form_applicability" model="ir.ui.view">
+        <field name="name">gdpr.inventory.form.applicability</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <div class="mt-2">
+                    <button name="action_open_applicability"
+                            type="object"
+                            string="Is the legal basis applicable to us?"
+                            class="btn-link"
+                            icon="fa-balance-scale"
+                            invisible="not lawsection_id"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

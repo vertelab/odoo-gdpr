@@ -58,6 +58,7 @@ as fully applicable.
         "views/gdpr_applicability_menus.xml",
         "report/gdpr_applicability_report.xml",
     ],
+
     "installable": True,
     "auto_install": False,
     "application": False,
