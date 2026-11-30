@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seeded recognition patterns. noupdate="1": an organisation that tunes a
+     regex or renames a pattern must not get it overwritten on upgrade.
+
+     PERSONNUMMER IS MARKED AS A SPECIAL CATEGORY, with a reason. 3 kap. 3 §
+     SFS 2018:218 permits processing a personal identity number when it is
+     clearly motivated — which is exactly why it must not sit undeclared in a
+     free-text field. The flag is an argument, and the help_note is the
+     argument's text. -->
+<odoo>
+    <data noupdate="1">
+
+        <record id="pattern_ssn_se" model="gdpr.field.pattern">
+            <field name="name">Personnummer (ÅÅÅÅMMDD-XXXX)</field>
+            <field name="code">ssn_se</field>
+            <field name="regex">\b(?:19|20)\d{6}[-+]\d{4}\b</field>
+            <field name="special_category" eval="True"/>
+            <field name="confidence">high</field>
+            <field name="help_note">Ett personnummer identifierar en fysisk person direkt. 3 kap. 3 § lag (2018:218) tillåter behandling när det är klart motiverat, vilket innebär att det inte får ligga oredovisat i ett fritextfält. Fältet ska antingen deklareras i inventeringen eller rensas.</field>
+        </record>
+
+        <record id="pattern_email" model="gdpr.field.pattern">
+            <field name="name">E-postadress</field>
+            <field name="code">email</field>
+            <field name="regex">\b[\w.+-]+@[\w-]+\.[\w.]{2,}\b</field>
+            <field name="special_category" eval="False"/>
+            <field name="confidence">high</field>
+        </record>
+
+        <record id="pattern_phone_se" model="gdpr.field.pattern">
+            <field name="name">Svenskt telefonnummer</field>
+            <field name="code">phone_se</field>
+            <field name="regex">\b0\d{1,3}[- ]?\d{5,8}\b</field>
+            <field name="special_category" eval="False"/>
+            <field name="confidence">medium</field>
+            <field name="help_note">Mönstret matchar även andra numeriska strängar med inledande nolla. Bekräfta först efter att ha sett träffarna.</field>
+        </record>
+
+        <record id="pattern_card" model="gdpr.field.pattern">
+            <field name="name">Kortnummer</field>
+            <field name="code">card</field>
+            <field name="regex">\b(?:\d[ -]?){13,16}\b</field>
+            <field name="special_category" eval="False"/>
+            <field name="confidence">medium</field>
+            <field name="help_note">13–16 siffror förekommer även som ordernummer och referenser. Bekräfta först efter att ha sett träffarna.</field>
+        </record>
+
+        <record id="pattern_ip" model="gdpr.field.pattern">
+            <field name="name">IP-adress</field>
+            <field name="code">ip</field>
+            <field name="regex">\b(?:\d{1,3}\.){3}\d{1,3}\b</field>
+            <field name="special_category" eval="False"/>
+            <field name="confidence">high</field>
+        </record>
+
+        <!-- data_type_id is resolved by name, not by xmlid: the data types
+             live in gdpr_inventory_templates, which this module does not
+             depend on. A ref to a missing xmlid aborts the install; a name
+             lookup that finds nothing leaves the field empty, which is a
+             smaller loss than a module that will not install. -->
+        <function model="gdpr.field.pattern" name="_link_data_types"/>
+
+    </data>
+</odoo>

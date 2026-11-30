@@ -1,0 +1,6 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_gdpr_field_pattern_user,gdpr.field.pattern.user,model_gdpr_field_pattern,group_gdpr_freetext_user,1,0,0,0
+access_gdpr_field_pattern_manager,gdpr.field.pattern.manager,model_gdpr_field_pattern,group_gdpr_freetext_manager,1,1,1,1
+access_gdpr_field_assessment_user,gdpr.field.assessment.user,model_gdpr_field_assessment,group_gdpr_freetext_user,1,1,1,0
+access_gdpr_field_assessment_manager,gdpr.field.assessment.manager,model_gdpr_field_assessment,group_gdpr_freetext_manager,1,1,1,1
+access_gdpr_field_scan_user,gdpr.field.scan.user,model_gdpr_field_scan,group_gdpr_freetext_user,1,1,1,1

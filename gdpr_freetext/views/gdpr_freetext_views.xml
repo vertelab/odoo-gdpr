@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══ Pattern ════════════════════════════════════════════════ -->
+    <record id="view_gdpr_field_pattern_list" model="ir.ui.view">
+        <field name="name">gdpr.field.pattern.list</field>
+        <field name="model">gdpr.field.pattern</field>
+        <field name="arch" type="xml">
+            <list string="Patterns" decoration-info="special_category">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="data_type_id"/>
+                <field name="special_category"/>
+                <field name="confidence"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gdpr_field_pattern_form" model="ir.ui.view">
+        <field name="name">gdpr.field.pattern.form</field>
+        <field name="model">gdpr.field.pattern</field>
+        <field name="arch" type="xml">
+            <form string="Pattern">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not special_category">
+                        <strong>Special category (Article 9).</strong>
+                        A hit in this pattern means the field may hold data of a
+                        special category. The inventory is warned about the
+                        contradiction — its classification is never changed for
+                        you.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="data_type_id"/>
+                            <field name="confidence"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="special_category"/>
+                            <field name="help_note"
+                                   invisible="not special_category"
+                                   placeholder="The legal reason this is a special category"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="regex" widget="ace" options="{'mode': 'text'}"
+                               placeholder="A Python regular expression"/>
+                    </group>
+                    <div class="text-muted">
+                        Matched against the text content of the field. An Html
+                        field is flattened first, so markup cannot produce a hit.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Assessment ═════════════════════════════════════════════ -->
+    <record id="view_gdpr_field_assessment_list" model="ir.ui.view">
+        <field name="name">gdpr.field.assessment.list</field>
+        <field name="model">gdpr.field.assessment</field>
+        <field name="arch" type="xml">
+            <list string="Scan Results"
+                  decoration-danger="hit_count &gt; 0 and not confirmed_by_id and not dismissed"
+                  decoration-muted="dismissed">
+                <field name="inventory_id"/>
+                <field name="field_name"/>
+                <field name="pattern_id"/>
+                <field name="hit_count"/>
+                <field name="sample_size"/>
+                <field name="total_records" optional="hide"/>
+                <field name="scanned_at"/>
+                <field name="confirmed_by_id"/>
+                <field name="dismissed"/>
+                <button name="action_confirm" type="object" string="Confirm"
+                        icon="fa-check" invisible="confirmed_by_id or dismissed"/>
+                <button name="action_dismiss" type="object" string="Dismiss"
+                        icon="fa-times" invisible="confirmed_by_id or dismissed"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gdpr_field_assessment_form" model="ir.ui.view">
+        <field name="name">gdpr.field.assessment.form</field>
+        <field name="model">gdpr.field.assessment</field>
+        <field name="arch" type="xml">
+            <form string="Scan Result">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Hit"
+                            class="btn-primary" invisible="confirmed_by_id or dismissed"/>
+                    <button name="action_dismiss" type="object" string="Dismiss"
+                            invisible="confirmed_by_id or dismissed"/>
+                    <field name="dismissed" widget="boolean_toggle" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <field name="hit_count" class="oe_inline"/> hits in
+                        <field name="sample_size" class="oe_inline"/> of
+                        <field name="total_records" class="oe_inline"/> records.
+                        Nothing changes until a person confirms it.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inventory_id" readonly="1"/>
+                            <field name="model_id" readonly="1"/>
+                            <field name="field_id" readonly="1"/>
+                            <field name="pattern_id" readonly="1"/>
+                            <field name="special_category" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="hit_count" readonly="1"/>
+                            <field name="sample_size" readonly="1"/>
+                            <field name="total_records" readonly="1"/>
+                            <field name="ceiling_applied" readonly="1"/>
+                            <field name="scanned_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Decision">
+                        <field name="confirmed_by_id" readonly="1"/>
+                        <field name="confirmed_at" readonly="1"/>
+                        <field name="dismiss_reason"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gdpr_field_assessment_search" model="ir.ui.view">
+        <field name="name">gdpr.field.assessment.search</field>
+        <field name="model">gdpr.field.assessment</field>
+        <field name="arch" type="xml">
+            <search string="Scan Results">
+                <field name="inventory_id"/>
+                <field name="field_name"/>
+                <field name="pattern_id"/>
+                <filter name="with_hits" string="With Hits"
+                        domain="[('hit_count', '&gt;', 0)]"/>
+                <filter name="unconfirmed" string="Not Decided"
+                        domain="[('confirmed_by_id', '=', False), ('dismissed', '=', False)]"/>
+                <filter name="special" string="Special Category"
+                        domain="[('special_category', '=', True)]"/>
+                <separator/>
+                <filter name="group_inventory" string="Inventory"
+                        context="{'group_by': 'inventory_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ Scan wizard ════════════════════════════════════════════ -->
+    <record id="view_gdpr_field_scan_form" model="ir.ui.view">
+        <field name="name">gdpr.field.scan.form</field>
+        <field name="model">gdpr.field.scan</field>
+        <field name="arch" type="xml">
+            <form string="Scan Free-Text Fields">
+                <div class="alert alert-info" role="alert">
+                    The scan reads a <em>sample</em> of records — never the whole
+                    table. The result states how many were read, because "no
+                    hits" and "no hits in 200 of 48 213" are different
+                    statements.
+                </div>
+                <group>
+                    <field name="inventory_id"/>
+                    <field name="sample_size"/>
+                </group>
+                <group>
+                    <field name="field_ids" widget="many2many_tags"
+                           placeholder="Leave empty to scan every text field"/>
+                    <field name="pattern_ids" widget="many2many_tags"
+                           placeholder="Leave empty to use every active pattern"/>
+                </group>
+                <footer>
+                    <button name="action_scan" type="object" string="Scan"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gdpr_field_scan" model="ir.actions.act_window">
+        <field name="name">Scan Free-Text Fields</field>
+        <field name="res_model">gdpr.field.scan</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ══ Inventory: free-text tab and warning ═══════════════════ -->
+    <record id="view_gdpr_inventory_form_freetext" model="ir.ui.view">
+        <field name="name">gdpr.inventory.form.freetext</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <div class="alert alert-warning" role="alert"
+                     invisible="not classification_conflict">
+                    <strong>Classification conflict.</strong>
+                    This inventory is classified as general, but a confirmed scan
+                    found a special-category pattern in one of its fields. Set
+                    <em>Type</em> accordingly — nothing is changed for you.
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Free Text" name="freetext">
+                    <group>
+                        <field name="freetext_field_ids" widget="many2many_tags"/>
+                    </group>
+                    <div class="text-muted">
+                        Fields a confirmed scan found personal data in. This is
+                        the discovery; the <em>Fields</em> list is the
+                        declaration — both are needed.
+                    </div>
+                    <separator string="Scan Results"/>
+                    <field name="assessment_ids">
+                        <list>
+                            <field name="field_name"/>
+                            <field name="pattern_id"/>
+                            <field name="hit_count"/>
+                            <field name="sample_size"/>
+                            <field name="scanned_at"/>
+                            <field name="confirmed_by_id"/>
+                            <field name="dismissed"/>
+                        </list>
+                    </field>
+                    <button name="%(action_gdpr_field_scan)d" type="action"
+                            string="Scan Fields" class="btn-link"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_gdpr_inventory_search_freetext" model="ir.ui.view">
+        <field name="name">gdpr.inventory.search.freetext</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/separator[last()]" position="after">
+                <separator/>
+                <filter name="classification_conflict" string="Classification Conflict"
+                        domain="[('classification_conflict', '=', True)]"/>
+                <filter name="has_freetext" string="Has Free-Text Fields"
+                        domain="[('freetext_field_ids', '!=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══ Actions and menu ═══════════════════════════════════════ -->
+    <record id="action_gdpr_field_pattern" model="ir.actions.act_window">
+        <field name="name">Patterns</field>
+        <field name="res_model">gdpr.field.pattern</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_gdpr_field_assessment" model="ir.actions.act_window">
+        <field name="name">Scan Results</field>
+        <field name="res_model">gdpr.field.assessment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gdpr_field_assessment_search"/>
+    </record>
+
+    <menuitem id="menu_gdpr_freetext"
+              name="Free-Text Scan"
+              parent="gdpr_inventory.menu_gdpr"
+              sequence="45"
+              groups="group_gdpr_freetext_user,group_gdpr_freetext_manager"/>
+
+    <menuitem id="menu_gdpr_field_scan"
+              parent="menu_gdpr_freetext"
+              action="action_gdpr_field_scan"
+              sequence="10"/>
+
+    <menuitem id="menu_gdpr_field_assessment"
+              parent="menu_gdpr_freetext"
+              action="action_gdpr_field_assessment"
+              sequence="20"/>
+
+    <menuitem id="menu_gdpr_field_pattern"
+              parent="menu_gdpr_freetext"
+              action="action_gdpr_field_pattern"
+              sequence="30"
+              groups="group_gdpr_freetext_manager"/>
+
+</odoo>
