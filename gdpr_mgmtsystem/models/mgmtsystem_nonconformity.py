@@ -11,7 +11,7 @@ needs a depends, and gdpr_breach must install on a pure GDPR database. The
 bridge is the only place where both models are guaranteed present.
 """
 
-from odoo import api, fields, models
+from odoo import fields, models
 
 
 class MgmtSystemNonconformity(models.Model):
