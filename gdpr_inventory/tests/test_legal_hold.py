@@ -68,7 +68,7 @@ class TestLegalHold(TransactionCase):
                 'type': restrict_type,
             }).id,
             'dry_run': dry_run,
-            'state': 'active',
+            'state': 'ongoing',
         })
         inventory.update_object_ids()
         return inventory

@@ -64,7 +64,7 @@ class GdprAccessResponse(models.Model):
             model_name = line.res_model
             inventories = Inventory.search([
                 ('inventory_model.model', '=', model_name),
-                ('state', '=', 'active'),
+                ('state', '=', 'ongoing'),
             ])
             if not inventories:
                 sections.append({

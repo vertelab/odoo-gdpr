@@ -102,9 +102,28 @@ class TestTransferFieldsUnified(common.TransactionCase):
             [("transfer_tia_required", "=", True)])
         self.assertTrue(created, "no TIA row was created")
 
-        # The report builds its rows from active inventories; make them active
-        # so the same code path an auditor would use is exercised.
-        created.write({"state": "active"})
+        # The report builds its rows from ongoing inventories. The tier bridge
+        # guards that transition (reviewer group: group_gdpr_officer), so the
+        # inventory is validated by an officer before the write — sudo() is the
+        # administrator, who holds every manager group by construction.
+        # The tier bridge guards the transition to ongoing; the reviewer group
+        # is group_gdpr_officer and a review only reaches an ACTIVE member.
+        # A dedicated officer is created rather than reusing the test user,
+        # whose group membership is not ours to assume.
+        officer = self.env["res.users"].create({
+            "name": "Tier Officer",
+            "login": "tier.officer@example.com",
+            "groups_id": [(6, 0, [
+                self.env["ir.model.data"]._xmlid_to_res_id("base.group_user"),
+                self.env["ir.model.data"]._xmlid_to_res_id(
+                    "gdpr_inventory.group_gdpr_officer"),
+            ])],
+        })
+        if "review_ids" in self.Inventory._fields:
+            for inventory in created:
+                inventory.with_user(officer).request_validation()
+                inventory.with_user(officer).validate_tier()
+        created.with_user(officer).write({"state": "ongoing"})
         rows = self.env["report.gdpr_inventory.gdpr_ropa_report"]._rows()
         by_name = {row["name"]: row for row in rows}
         for inv in created:

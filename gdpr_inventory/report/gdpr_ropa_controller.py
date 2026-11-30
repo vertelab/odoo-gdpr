@@ -17,7 +17,7 @@ class GdprRopaController(http.Controller):
         report = request.env['report.gdpr_inventory.gdpr_ropa_report']
         body = report._csv_bytes()
         report._log_generation(
-            request.env['gdpr.inventory'].search_count([('state', '=', 'active')]))
+            request.env['gdpr.inventory'].search_count([('state', '=', 'ongoing')]))
         return request.make_response(
             body,
             headers=[

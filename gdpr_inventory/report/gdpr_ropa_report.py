@@ -32,7 +32,7 @@ class GdprRopaReport(models.AbstractModel):
 
     @api.model
     def _get_inventories(self):
-        return self.env['gdpr.inventory'].search([('state', '=', 'active')], order='name')
+        return self.env['gdpr.inventory'].search([('state', '=', 'ongoing')], order='name')
 
     @api.model
     def _rows(self):

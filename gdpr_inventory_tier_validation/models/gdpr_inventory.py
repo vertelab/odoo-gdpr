@@ -9,15 +9,24 @@ class GDPRInventory(models.Model):
     _description = "GDPR Inventory"
     _inherit = ['gdpr.inventory','tier.validation']
     _state_from = ["draft"]
-    _state_to = ["active","ceased"]
+    _state_to = ["ongoing", "deprecated"]
     _tier_validation_manual_config = False
 
-    def set_active(self):
-        self.write({"state": "active"})
+    def set_ongoing(self):
+        self.write({"state": "ongoing"})
 
     def set_draft(self):
         self.write({"state": "draft"})
 
     def restrict_objects(self):
-        self.write({"state": "ceased"})
-        super(GDPRInventory,self).restrict_objects()
+        """Run the retention and return its summary.
+
+        The state is written only when the run is not a dry run: a dry run
+        reports, it does not act, and moving the record to Deprecated would be
+        acting. The return value is passed through — callers read the summary
+        to report holds and failures, and dropping it left them with None.
+        """
+        summary = super().restrict_objects()
+        if not self.dry_run and self.state == 'ongoing':
+            self.write({"state": "deprecated"})
+        return summary

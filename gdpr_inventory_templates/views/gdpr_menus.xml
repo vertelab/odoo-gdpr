@@ -6,7 +6,7 @@
               name="Inventory Templates"
               parent="gdpr_inventory.menu_gdpr"
               action="action_gdpr_inventory_template"
-              sequence="5"
+              sequence="15"
               groups="gdpr_inventory.group_gdpr_officer"/>
 
     <menuitem id="menu_gdpr_inventory_template_line"

@@ -39,7 +39,12 @@ class gdpr_inventory(models.Model):
     name = fields.Char(string="Name", translate=True, required=True)
     color = fields.Integer(string='Color Index')
     # state_id = fields.Many2one(comodel_name='gdpr.inventory.state', default=_default_state_id, string='State', group_expand='_expand_stages')
-    state = fields.Selection(selection=[("draft","Draft"),("active","Active"),("ceased","Ceased")], default="draft")
+    state = fields.Selection(
+        selection=[("draft", "Draft"), ("ongoing", "Ongoing"), ("deprecated", "Deprecated")],
+        string="State", default="draft", required=True, tracking=True,
+        help="Draft: being written, not yet in force. Ongoing: the processing "
+             "is active and its retention runs. Deprecated: the processing has "
+             "ended; the record is kept for accountability (Art. 5(2)).")
     type_of_personal_data = fields.Selection(selection=[('general', 'General'), ('special', 'Special Category'), ('child', 'Childs consent'), ('criminal', 'Criminal related')], string="Type",
          help="General: non sensitive personal data,   Special: sensitive personal data,  Child consent: personal data concerning under aged persons,  Criminal relared:  personal data relating to criminal convictions and offences")
     role = fields.Selection(selection=[('controller', 'Controller'), ('processor', 'Processor')], string='Our Role', default='controller', required=True, tracking=True)
@@ -126,13 +131,13 @@ class gdpr_inventory(models.Model):
 
     @api.depends('object_ids','object_ids.object_id')
     def _object_count(self):
-        self.ensure_one()
-        self.object_count = len(self.object_ids.mapped('object_id'))
+        for rec in self:
+            rec.object_count = len(rec.object_ids.mapped('object_id'))
 
     @api.depends('consent_ids')
     def _consent_count(self):
-        self.ensure_one()
-        self.consent_count = len(self.consent_ids)
+        for rec in self:
+            rec.consent_count = len(rec.consent_ids)
 
     @api.depends('create_date', 'retention_months')
     def _compute_retention_date(self):
@@ -142,11 +147,14 @@ class gdpr_inventory(models.Model):
             else:
                 rec.retention_date = False
 
-    @api.depends('object_ids','object_ids.partner_id')  
+    @api.depends('object_ids','object_ids.partner_id')
     def _partner_ids(self):
-        self.ensure_one()
-        self.partner_ids = self.object_ids.mapped('partner_id')
-        self.partner_count = len(self.partner_ids)
+        # A compute runs on the whole recordset, never on one record: the
+        # ensure_one() that used to sit here raised "too many values to unpack"
+        # the moment two inventories were computed in the same batch.
+        for rec in self:
+            rec.partner_ids = rec.object_ids.mapped('partner_id')
+            rec.partner_count = len(rec.partner_ids)
 
     @api.onchange('restrict_method_id')
     def onchange_restrict_method_id(self):
@@ -203,8 +211,10 @@ class gdpr_inventory(models.Model):
         return self.env['gdpr.inventory.state'].search([])
 
     def _manual_count(self):
-        self.ensure_one()
-        self.manual_count = self.env['gdpr.object'].search_count([('manual', '=', True), ('restricted', '=', False), ('gdpr_id', '=', self.id)])
+        for rec in self:
+            rec.manual_count = self.env['gdpr.object'].search_count([
+                ('manual', '=', True), ('restricted', '=', False),
+                ('gdpr_id', '=', rec.id)])
     
     def _compute_log_count(self):
         for rec in self:
@@ -495,7 +505,7 @@ class gdpr_inventory(models.Model):
 
     @api.model
     def _cron_restrict(self):
-        gdpr_inventory_ids = self.env["gdpr.inventory"].search([("state","=","active")])
+        gdpr_inventory_ids = self.env["gdpr.inventory"].search([("state", "=", "ongoing")])
         for gdpr_inventory_id in gdpr_inventory_ids:
             try:
                 with self.env.cr.savepoint():

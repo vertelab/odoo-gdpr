@@ -73,6 +73,10 @@ class TestFieldClearing(common.TransactionCase):
         cls.Inventory = cls.env["gdpr.inventory"]
         cls.Object = cls.env["gdpr.object"]
         cls.method = cls.env.ref("gdpr_inventory.restrict_method_fields")
+        # restrict_objects() and action_set_hold() are officer-only. The test
+        # user runs as an officer here; the test that needs a NON-officer
+        # creates one explicitly (test_access_failure_is_reported_not_swallowed).
+        cls.env.user.groups_id |= cls.env.ref("gdpr_inventory.group_gdpr_officer")
 
     def _inventory(self, **values):
         base = {

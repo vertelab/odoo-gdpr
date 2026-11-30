@@ -1,10 +1,16 @@
 <odoo>
-    <data>
+    <data noupdate="1">
 
+        <!-- The GDPR manager group is the reviewer, not a named user.
+             A named user would be wrong for every customer but one, and a
+             definition with no reviewer at all means nobody can ever approve:
+             the inventory stays in Draft forever and the whole tier bridge
+             becomes a wall rather than a gate. -->
         <record id="gdpr_tier_definition" model="tier.definition">
-            <field name="name" eval="'GDPR Tier Validation'" />
-            <field name="model_id" ref="gdpr_inventory.model_gdpr_inventory" />
-            <field name="review_type" eval="'individual'"/>
+            <field name="name">GDPR Tier Validation</field>
+            <field name="model_id" ref="gdpr_inventory.model_gdpr_inventory"/>
+            <field name="review_type">group</field>
+            <field name="reviewer_group_id" ref="gdpr_inventory.group_gdpr_officer"/>
         </record>
 
     </data>

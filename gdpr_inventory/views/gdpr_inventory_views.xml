@@ -232,7 +232,8 @@
                 <!-- <filter string="Draft" name="state_id" domain="[('state_id', '=', inventory_state_draft)]"/>
                     <filter string="Not Ceased" name="state_id" domain="[('state_id', '!=', inventory_state_ceased)]"/> -->
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]" />
-                <filter string="Active" name="active" domain="[('state', '=', 'active')]" />
+                <filter string="Ongoing" name="ongoing" domain="[('state', '=', 'ongoing')]" />
+                <filter string="Deprecated" name="deprecated" domain="[('state', '=', 'deprecated')]" />
                 <filter string="Restricted" name="restricted" domain="[('state', '=', 'restricted')]" />
                 <filter string="General" name="type" domain="[('type_of_personal_data', '=', 'general')]"/>
                 <filter string="Special" name="type" domain="[('type_of_personal_data', '=', 'special')]"/>

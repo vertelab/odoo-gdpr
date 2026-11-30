@@ -8,7 +8,7 @@
       <field name="arch" type="xml">
         <button name="restrict_objects" position="before">
           <button type="object" name="set_draft" string="Set Draft" invisible="state == 'draft'"/>
-          <button type="object" name="set_active" string="Activate Objects" invisible="state == 'active'"/>
+          <button type="object" name="set_ongoing" string="Set Ongoing" invisible="state == 'ongoing'"/>
         </button>
         <field name="state" position="attributes">
           <attribute name="clickable">0</attribute>
