@@ -1,5 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_gdpr_ai_review_officer,gdpr.ai.review officer,model_gdpr_ai_review,gdpr_inventory.group_gdpr_officer,1,1,1,1
-access_gdpr_ai_review_manager,gdpr.ai.review manager,model_gdpr_ai_review,gdpr_inventory.group_gdpr_manager,1,1,1,1
+access_gdpr_ai_review_manager,gdpr.ai.review manager,model_gdpr_ai_review,gdpr_inventory.group_gdpr_officer,1,1,1,1
 access_gdpr_ai_review_finding_officer,gdpr.ai.review.finding officer,model_gdpr_ai_review_finding,gdpr_inventory.group_gdpr_officer,1,1,1,1
-access_gdpr_ai_review_finding_manager,gdpr.ai.review.finding manager,model_gdpr_ai_review_finding,gdpr_inventory.group_gdpr_manager,1,1,1,1
+access_gdpr_ai_review_finding_manager,gdpr.ai.review.finding manager,model_gdpr_ai_review_finding,gdpr_inventory.group_gdpr_officer,1,1,1,1

@@ -61,7 +61,7 @@
                     <button name="%(action_gdpr_inventory_template_wizard)d"
                             type="action"
                             string="Create from Template"
-                            groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+                            groups="gdpr_inventory.group_gdpr_officer"/>
                 </header>
             </xpath>
         </field>

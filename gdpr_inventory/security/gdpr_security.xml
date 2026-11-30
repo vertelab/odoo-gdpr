@@ -20,13 +20,13 @@
             <field name="implied_ids" eval="[(4, ref('group_gdpr_user'))]"/>
             <field name="comment">the user will have full control to own data in GDPR inventory.</field>
         </record>
-        <record id="group_gdpr_manager" model="res.groups">
-            <field name="name">Manager</field>
-            <field name="category_id" ref="module_category_gdpr"/>
-            <field name="implied_ids" eval="[(4, ref('group_gdpr_officer'))]"/>
-            <field name="users" eval="[(4, ref('base.user_root'))]"/>
-            <field name="comment">the user will have full control to all data in GDPR inventory.</field>
-        </record>
+        <!-- group_gdpr_manager was removed (gdpr-group-cleanup D1).
+
+             Measured against ir.model.access.csv, officer and manager granted
+             identical permissions on 17 of 18 models, and the eighteenth
+             (gdpr.inventory.state) is configuration an officer needs to fill in
+             an inventory. The members were moved to officer by
+             migrations/18.0.1.5.0/pre-migrate.py. -->
 
     </data>
 </odoo>

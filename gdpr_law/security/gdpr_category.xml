@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- A GDPR category of its own, not gdpr_inventory's.
+
+             WHY: gdpr_law does not depend on gdpr_inventory, and must not. A
+             customer who only wants the law corpus should not have to install
+             a processing register to get a category. Adding the dependency for
+             the category's sake would be building backwards.
+
+             The suite therefore has two GDPR categories rather than the ideal
+             one. That is a smaller problem than a false dependency, and it is
+             visible: both appear under their own name in Settings. -->
+        <record id="module_category_gdpr_law" model="ir.module.category">
+            <field name="name">GDPR Law</field>
+            <field name="sequence">56</field>
+        </record>
+    </data>
+</odoo>

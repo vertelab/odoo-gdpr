@@ -120,6 +120,9 @@ class TestTransferFieldsUnified(common.TransactionCase):
     def test_only_one_input_per_form(self):
         """Both names store one value; a form must not show both."""
         arch = self.Inventory.get_view(view_type="form")["arch"]
+        # get_view() returns the arch as bytes in Odoo 18.
+        if isinstance(arch, bytes):
+            arch = arch.decode()
         self.assertIn("transfer_safeguards", arch)
         # The mirror may appear as a related field, but the template view
         # must point at the canonical name — otherwise the same value has
@@ -128,6 +131,9 @@ class TestTransferFieldsUnified(common.TransactionCase):
             "gdpr_inventory_templates.view_gdpr_inventory_form_template",
             raise_if_not_found=False)
         if view:
-            self.assertNotIn("transfer_supplementary_measures", view.arch,
+            view_arch = view.arch
+            if isinstance(view_arch, bytes):
+                view_arch = view_arch.decode()
+            self.assertNotIn("transfer_supplementary_measures", view_arch,
                              "the template view must not add a second input "
                              "for the same value")

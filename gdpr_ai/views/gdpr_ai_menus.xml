@@ -5,5 +5,5 @@
               parent="gdpr_inventory.menu_gdpr"
               action="action_gdpr_ai_review"
               sequence="15"
-              groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+              groups="gdpr_inventory.group_gdpr_officer"/>
 </odoo>

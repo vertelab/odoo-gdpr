@@ -21,7 +21,7 @@
         -->
         <record id="base.group_system" model="res.groups">
             <field name="implied_ids" eval="[
-                (4, ref('gdpr_inventory.group_gdpr_manager')),
+                (4, ref('gdpr_inventory.group_gdpr_officer')),
                 (4, ref('gdpr_law.group_gdpr_law_manager')),
                 (4, ref('gdpr_law_se.group_gdpr_law_se_manager')),
                 (4, ref('gdpr_applicability.group_gdpr_applicability_manager')),

@@ -8,10 +8,10 @@
                 <header>
                     <button type="object" name="action_open_hold_wizard" string="Set Legal Hold"
                             class="btn-primary" invisible="legal_hold"
-                            groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+                            groups="gdpr_inventory.group_gdpr_officer"/>
                     <button type="object" name="action_release_hold" string="Release Legal Hold"
                             invisible="not legal_hold"
-                            groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+                            groups="gdpr_inventory.group_gdpr_officer"/>
                     <field name="legal_hold" invisible="1"/>
                 </header>
                 <sheet>

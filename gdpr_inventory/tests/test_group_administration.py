@@ -67,7 +67,7 @@ class TestGdprGroupAdministration(common.TransactionCase):
         """Guard against a broken search returning nothing and the test passing."""
         groups = self._gdpr_manager_groups()
         self.assertGreaterEqual(
-            len(groups), 7, "found only %s manager groups" % len(groups)
+            len(groups), 6, "found only %s manager groups" % len(groups)
         )
 
     def test_system_implies_every_manager_group(self):

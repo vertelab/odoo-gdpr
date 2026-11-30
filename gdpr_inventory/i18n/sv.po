@@ -798,11 +798,6 @@ msgid "Logs"
 msgstr ""
 
 #. module: gdpr_inventory
-#: model:res.groups,name:gdpr_inventory.group_gdpr_manager
-msgid "Manager"
-msgstr "Chef"
-
-#. module: gdpr_inventory
 #: model:ir.model.fields.selection,name:gdpr_inventory.selection__gdpr_restrict_method__type__manual
 msgid "Manual"
 msgstr "Manuell"
@@ -1338,11 +1333,6 @@ msgstr "foobar gazonk"
 #: model:res.groups,comment:gdpr_inventory.group_gdpr_user
 msgid "the user will have access to his own data in GDPR inventory."
 msgstr "användaren kommer att ha tillgång till sina egna uppgifter i GDPR-inventeringen."
-
-#. module: gdpr_inventory
-#: model:res.groups,comment:gdpr_inventory.group_gdpr_manager
-msgid "the user will have full control to all data in GDPR inventory."
-msgstr "användaren kommer att ha full kontroll över alla uppgifter i GDPR-inventeringen."
 
 #. module: gdpr_inventory
 #: model:res.groups,comment:gdpr_inventory.group_gdpr_officer

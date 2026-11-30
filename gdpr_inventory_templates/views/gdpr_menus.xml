@@ -7,12 +7,12 @@
               parent="gdpr_inventory.menu_gdpr"
               action="action_gdpr_inventory_template"
               sequence="5"
-              groups="gdpr_inventory.group_gdpr_officer,gdpr_inventory.group_gdpr_manager"/>
+              groups="gdpr_inventory.group_gdpr_officer"/>
 
     <menuitem id="menu_gdpr_inventory_template_line"
               name="Template Rows"
               parent="gdpr_inventory.menu_gdpr_config"
               action="action_gdpr_inventory_template_line"
               sequence="40"
-              groups="gdpr_inventory.group_gdpr_manager"/>
+              groups="gdpr_inventory.group_gdpr_officer"/>
 </odoo>

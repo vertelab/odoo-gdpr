@@ -1,9 +1,9 @@
 id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
 access_template_user,gdpr.inventory.template.user,model_gdpr_inventory_template,gdpr_inventory.group_gdpr_user,1,0,0,0
 access_template_officer,gdpr.inventory.template.officer,model_gdpr_inventory_template,gdpr_inventory.group_gdpr_officer,1,1,1,1
-access_template_manager,gdpr.inventory.template.manager,model_gdpr_inventory_template,gdpr_inventory.group_gdpr_manager,1,1,1,1
+access_template_manager,gdpr.inventory.template.manager,model_gdpr_inventory_template,gdpr_inventory.group_gdpr_officer,1,1,1,1
 access_template_line_user,gdpr.inventory.template.line.user,model_gdpr_inventory_template_line,gdpr_inventory.group_gdpr_user,1,0,0,0
 access_template_line_officer,gdpr.inventory.template.line.officer,model_gdpr_inventory_template_line,gdpr_inventory.group_gdpr_officer,1,1,1,1
-access_template_line_manager,gdpr.inventory.template.line.manager,model_gdpr_inventory_template_line,gdpr_inventory.group_gdpr_manager,1,1,1,1
+access_template_line_manager,gdpr.inventory.template.line.manager,model_gdpr_inventory_template_line,gdpr_inventory.group_gdpr_officer,1,1,1,1
 access_template_wizard_officer,gdpr.inventory.template.wizard.officer,model_gdpr_inventory_template_wizard,gdpr_inventory.group_gdpr_officer,1,1,1,1
-access_template_wizard_manager,gdpr.inventory.template.wizard.manager,model_gdpr_inventory_template_wizard,gdpr_inventory.group_gdpr_manager,1,1,1,1
+access_template_wizard_manager,gdpr.inventory.template.wizard.manager,model_gdpr_inventory_template_wizard,gdpr_inventory.group_gdpr_officer,1,1,1,1
