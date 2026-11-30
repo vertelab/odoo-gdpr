@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- A system administrator must be able to administer the GDPR suite.
+
+             WHY THIS FILE AND NOT implied_ids ON THE GDPR GROUPS: Odoo's own
+             help text for the field is "Users of this group automatically
+             inherit those groups". The direction is: the group you hold grants
+             the groups it implies. Putting base.group_system in a GDPR group's
+             implied_ids would mean "a GDPR manager also gets Settings", which
+             grants the administrator nothing.
+
+             WHY NOT noupdate: a new manager group added by a future module must
+             be reachable by the administrator without a migration. The rule is
+             a statement about who administers the suite, not an installation
+             artefact.
+
+             WHY NOT users: a users entry only adds the administrator at
+             installation. Someone granted base.group_system afterwards would
+             get nothing, and that is the case this exists for.
+        -->
+        <record id="base.group_system" model="res.groups">
+            <field name="implied_ids" eval="[
+                (4, ref('gdpr_inventory.group_gdpr_manager')),
+                (4, ref('gdpr_law.group_gdpr_law_manager')),
+                (4, ref('gdpr_law_se.group_gdpr_law_se_manager')),
+                (4, ref('gdpr_applicability.group_gdpr_applicability_manager')),
+                (4, ref('gdpr_breach.group_gdpr_breach_manager')),
+                (4, ref('gdpr_processor.group_gdpr_processor_manager')),
+                (4, ref('gdpr_freetext.group_gdpr_freetext_manager')),
+            ]"/>
+        </record>
+    </data>
+</odoo>

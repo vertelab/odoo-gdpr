@@ -4,3 +4,4 @@
 from . import test_lawsection_bridge
 from . import test_legal_hold
 from . import test_field_restriction
+from . import test_group_administration
