@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- One management system for GDPR, so the bridge's links land in a
+             named system rather than in "whatever the first one was".
+
+             noupdate="1": a customer who renames it to their own scheme must
+             not get the name overwritten on upgrade. Lookup is by xmlid, never
+             by name — a name lookup would create a second system the first
+             time someone renamed it. -->
+        <record id="system_gdpr" model="mgmtsystem.system">
+            <field name="name">Dataskydd (GDPR)</field>
+        </record>
+    </data>
+</odoo>

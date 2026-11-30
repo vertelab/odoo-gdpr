@@ -72,30 +72,13 @@ class GdprApplication(models.Model):
              "assessment where the article applies.",
     )
 
-    # `action_ids` is declared in `_auto_init`, not here: a Many2many to a
-    # model from an optional module cannot be declared statically — Odoo would
-    # degrade the comodel to `_unknown`, create the relation table WITHOUT a
-    # foreign key, and log a warning on every installation. That is the exact
-    # defect gdpr-inventory-hardening fixed twice already.
-
-    def _auto_init(self):
-        """Declare `action_ids` only when mgmtsystem_action is installed.
-
-        A GDPR customer without a management system must be able to fill in
-        the matrix; the action plan is a bonus (design D4). Declaring the field
-        statically would make the module fail to install, or worse, install
-        with a half-present Many2many.
-        """
-        if "mgmtsystem.action" in self.env:
-            self._fields["action_ids"] = fields.Many2many(
-                "mgmtsystem.action",
-                "gdpr_application_mgmtsystem_action_rel",
-                "application_id",
-                "action_id",
-                string="Actions",
-                help="The action plan for an obligation that does not hold yet.",
-            )
-        return super()._auto_init()
+    # `action_ids` is NOT declared here. A Many2many to a model from an
+    # optional module cannot be declared statically — Odoo would degrade the
+    # comodel to `_unknown` — and Odoo 18 refuses to add it at runtime
+    # ("The field `action_ids` is not defined in the `gdpr.application` Python
+    # class"). The field therefore lives in a bridge module that depends on
+    # both, the same pattern gdpr_applicability_inventory uses: an optional
+    # relation belongs in the module that can require both ends.
 
     @api.depends("article_ref")
     def _compute_law_article(self):
@@ -139,7 +122,13 @@ class GdprApplication(models.Model):
                 )
 
     def action_create_action(self):
-        """Turn a gap into an action in the management system, if present."""
+        """Turn a gap into an action in the management system, if present.
+
+        The link back to the row (`action_ids`) is declared by the bridge
+        module, not here — so this method creates the action and returns it
+        without assuming the field exists. Without the bridge the action is
+        still created; it just is not linked.
+        """
         self.ensure_one()
         if "mgmtsystem.action" not in self.env:
             raise ValidationError(
@@ -152,9 +141,11 @@ class GdprApplication(models.Model):
                 "description": _("The obligation of article %s does not hold "
                                  "yet. Close the gap and record the evidence.",
                                  self.article_ref),
+                "type_action": "correction",
             }
         )
-        self.action_ids = [(4, action.id)]
+        if "action_ids" in self._fields:
+            self.action_ids = [(4, action.id)]
         return {
             "type": "ir.actions.act_window",
             "name": action.name,

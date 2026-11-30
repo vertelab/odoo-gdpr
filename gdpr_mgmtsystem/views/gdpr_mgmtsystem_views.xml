@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bridge adds tabs. It has no menu of its own: a fourth entry under GDPR
+     that only shows links between things already findable would be noise. -->
+<odoo>
+
+    <!-- ── Deviation: the breaches that point here ─────────────────── -->
+    <record id="view_mgmtsystem_nonconformity_form_gdpr" model="ir.ui.view">
+        <field name="name">mgmtsystem.nonconformity.form.gdpr</field>
+        <field name="model">mgmtsystem.nonconformity</field>
+        <field name="inherit_id" ref="mgmtsystem_nonconformity.view_mgmtsystem_nonconformity_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="GDPR" name="gdpr">
+                    <field name="gdpr_breach_ids">
+                        <list>
+                            <field name="ref"/>
+                            <field name="name"/>
+                            <field name="awareness_date"/>
+                            <field name="notification_state"/>
+                        </list>
+                    </field>
+                    <div class="text-muted mt-2">
+                        Data breaches that record this deviation. A breach has
+                        its own 72-hour clock and its own notification
+                        obligation — closing the deviation does not close the
+                        breach, and the other way round.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── Breach: the deviation, as a real record ──────────────────── -->
+    <record id="view_gdpr_breach_form_mgmtsystem" model="ir.ui.view">
+        <field name="name">gdpr.breach.form.mgmtsystem</field>
+        <field name="model">gdpr.breach</field>
+        <field name="inherit_id" ref="gdpr_breach.view_gdpr_breach_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='incident']/group" position="inside">
+                <field name="nonconformity_id_ref"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── Processor: the actions its gaps produced ─────────────────── -->
+    <record id="view_gdpr_processor_form_actions" model="ir.ui.view">
+        <field name="name">gdpr.processor.form.actions</field>
+        <field name="model">gdpr.processor</field>
+        <field name="inherit_id" ref="gdpr_processor.view_gdpr_processor_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Actions" name="mgmtsystem_actions">
+                    <field name="action_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="user_id"/>
+                            <field name="date_deadline"/>
+                            <field name="stage_id"/>
+                        </list>
+                    </field>
+                    <div class="text-muted mt-2">
+                        Corrective actions raised against this engagement —
+                        typically an Article 28.3 term that is not yet agreed.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- gdpr.application is not extended here. gdpr_applicability already
+         declares action_ids (conditionally, in _auto_init) and shows it, so a
+         second definition from this bridge would be the same field twice. -->
+
+</odoo>
