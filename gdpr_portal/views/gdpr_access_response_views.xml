@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- request_id is declared by this module, because its comodel
+             gdpr.access.request is owned here. The base view is inherited
+             rather than replaced: gdpr_inventory must stay installable
+             without the portal. -->
+        <record id="view_gdpr_access_response_form_inherit" model="ir.ui.view">
+            <field name="name">gdpr.access.response.form.inherit.portal</field>
+            <field name="model">gdpr.access.response</field>
+            <field name="inherit_id" ref="gdpr_inventory.view_gdpr_access_response_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="request_id" readonly="1"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

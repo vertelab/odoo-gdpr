@@ -14,7 +14,8 @@
                         <group>
                             <group>
                                 <field name="partner_id" readonly="1"/>
-                                <field name="request_id" readonly="1"/>
+                                <!-- request_id is added by gdpr_portal: the
+                                     field's comodel is owned by that module. -->
                                 <field name="lookup_line_count" readonly="1"/>
                             </group>
                             <group>

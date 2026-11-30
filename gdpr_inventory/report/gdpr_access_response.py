@@ -24,8 +24,14 @@ class GdprAccessResponse(models.Model):
     name = fields.Char(
         string='Reference', required=True, copy=False, readonly=True,
         default=lambda self: _('New'))
-    request_id = fields.Many2one(
-        'gdpr.access.request', string='Access Request', ondelete='cascade')
+    # request_id lives in gdpr_portal, not here.
+    #
+    # gdpr.access.request is owned by gdpr_portal, which depends on
+    # gdpr_inventory. Declared here, the field is circular: Odoo degrades the
+    # comodel to the abstract `_unknown` model, and the degradation is written
+    # to the shared field class, so it leaks into every database in the same
+    # process — including those that do have the portal installed. A field
+    # that is half there is worse than a field that is absent.
     partner_id = fields.Many2one(
         'res.partner', string='Data Subject', required=True, ondelete='cascade')
     lookup_line_count = fields.Integer(
@@ -134,13 +140,18 @@ class GdprAccessResponse(models.Model):
 
         response = self.create({
             'partner_id': partner.id,
-            'request_id': request_id,
             'lookup_line_count': len(built['wizard'].line_ids),
             'needs_manual_review': bool(built['review_reasons']),
             'review_reason': '\n'.join(built['review_reasons']) or False,
             'body': ''.join(body_lines),
         })
-        if request_id:
+        # request_id is declared by gdpr_portal. Without it there is no
+        # gdpr.access.request to link to, and the response stands on its own.
+        # Two guards: the field exists only when gdpr_portal is installed, and
+        # the model may be missing after a partial upgrade.
+        if request_id and 'request_id' in self._fields \
+                and 'gdpr.access.request' in self.env:
+            response.write({'request_id': request_id})
             self.env['gdpr.access.request'].browse(request_id).write({
                 'lookup_line_count': response.lookup_line_count,
                 'state': 'answered',
