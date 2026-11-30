@@ -67,9 +67,18 @@ class GdprLog(models.Model):
     restriction_domain = fields.Char()
     restriction_method = fields.Char()
     result = fields.Selection(
-        selection=[('restricted', 'Restricted'), ('skipped_hold', 'Skipped (Legal Hold)'), ('failed', 'Failed')],
+        selection=[
+            ('restricted', 'Restricted'),
+            ('fields_restricted', 'Fields Cleared'),
+            ('skipped_hold', 'Skipped (Legal Hold)'),
+            ('failed', 'Failed'),
+        ],
         string='Result',
-        help="restricted: the record was restricted. skipped_hold: the record was under legal hold and left untouched. failed: the restriction raised an error.")
+        help="restricted: the record was restricted (erased or archived). "
+             "fields_restricted: the record is kept and its personal data "
+             "fields were cleared — a different outcome from restricted, and "
+             "not a failure. skipped_hold: the record was under legal hold and "
+             "left untouched. failed: the restriction raised an error.")
     note = fields.Text(string='Note')
 
 class gdpr_lawsection(models.Model):

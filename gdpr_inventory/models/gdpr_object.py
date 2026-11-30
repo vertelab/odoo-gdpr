@@ -17,6 +17,19 @@ class gdpr_object(models.Model):
     object_res_id = fields.Integer(string='Object ID')
     partner_id = fields.Many2one(string='Partners', comodel_name='res.partner')
     restricted = fields.Boolean(string='Restricted', help="This record has been restricted.")
+    # A third state. `restricted` means the record is gone or archived;
+    # `fields_restricted` means the record is kept and the personal data in it
+    # is not. Collapsing the two into one Boolean would record a preserved
+    # contract as erased — which is the opposite of what happened.
+    fields_restricted = fields.Boolean(
+        string='Fields Cleared', index=True,
+        help="The personal data in this record's fields has been cleared, but "
+             "the record itself is kept. Article 17.3 and bookkeeping law "
+             "require the record; Article 5.1(c) forbids keeping data you do "
+             "not need.")
+    fields_restricted_at = fields.Datetime(string='Fields Cleared At', readonly=True)
+    fields_restricted_by = fields.Many2one(
+        comodel_name='res.users', string='Fields Cleared By', readonly=True)
     manual = fields.Boolean(string='Manual Action Required', help="This record needs attention.")
 
     # Legal hold: a preservation duty that outranks retention (Art. 5.1(e) vs.

@@ -122,6 +122,26 @@
       <field name="description">Posterna raderas.</field>
     </record>
 
+    <!-- Clear the personal data, keep the record. Article 17.3 and
+         bookkeeping law require the record to be preserved; Article 5.1(c)
+         forbids keeping data you do not need. This is the method for that
+         middle ground, and the only one where the record survives. -->
+    <record id="restrict_method_fields" model="gdpr.restrict_method">
+      <field name="name">Rensa fält</field>
+      <field name="type">fields</field>
+      <field name="description">Personuppgifterna i de angivna fälten tas bort. Posten finns kvar med sitt id, sina relationer och sin historik.</field>
+    </record>
+
+    <!-- Pseudonymisation. Fields that pseudo_values does not name are cleared,
+         but only where False is an absence: an Integer is left empty rather
+         than set to 0, and a Boolean is left alone because False there means
+         "no", not "unknown". -->
+    <record id="restrict_method_pseudo" model="gdpr.restrict_method">
+      <field name="name">Pseudonymisera</field>
+      <field name="type">pseudo</field>
+      <field name="description">Fälten skrivs över med de värden som anges i inventeringen. Fält som inte anges töms — utom de där False är ett värde (Integer, Selection, Boolean), som lämnas orörda.</field>
+    </record>
+
     <record id="restrict_method_hide" model="gdpr.restrict_method">
       <field name="name">Dölj</field>
       <field name="type">hide</field>

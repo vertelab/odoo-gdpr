@@ -56,11 +56,12 @@
         <field name="name">gdpr.object.tree</field>
         <field name="model">gdpr.object</field>
         <field name="arch" type="xml">
-            <list string="GDPR Object" decoration-warning="legal_hold_expired" decoration-muted="legal_hold and not legal_hold_expired">
+            <list string="GDPR Object" decoration-warning="legal_hold_expired" decoration-muted="legal_hold and not legal_hold_expired" decoration-info="fields_restricted and not restricted">
                 <field name="legal_hold_expired" invisible="1"/>
                 <field name="legal_hold" invisible="1"/>
                 <field name="object_id"/>
                 <field name="restricted"/>
+                <field name="fields_restricted"/>
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="gdpr_id"/>
@@ -95,6 +96,7 @@
                 <field name="gdpr_id"/>
                 <filter name="restricted" string="Restricted" domain="[('restricted', '=', True)]"/>
                 <filter name="unrestricted" string="Unrestricted" domain="[('restricted', '=', False)]"/>
+                <filter name="fields_restricted" string="Fields Cleared" domain="[('fields_restricted', '=', True)]"/>
                 <separator/>
                 <filter name="legal_hold" string="Under Legal Hold" domain="[('legal_hold', '=', True)]"/>
                 <filter name="legal_hold_expired" string="Hold Expired" domain="[('legal_hold_expired', '=', True)]"/>
