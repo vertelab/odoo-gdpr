@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The accountability artefact. Art. 5.2 asks for a demonstration, and a
+         demonstration is something you can hand to an auditor — not a screen
+         someone has to be given access to. -->
+    <record id="action_report_gdpr_applicability" model="ir.actions.report">
+        <field name="name">GDPR Applicability Matrix</field>
+        <field name="model">gdpr.applicability</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gdpr_applicability.report_applicability</field>
+        <field name="report_file">gdpr_applicability.report_applicability</field>
+        <field name="print_report_name">'GDPR applicability - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_gdpr_applicability"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_applicability_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>GDPR applicability matrix</h2>
+                <div class="row mt-3 mb-4">
+                    <div class="col-6">
+                        <strong>Assessment:</strong> <span t-field="o.name"/><br/>
+                        <strong>Company:</strong> <span t-field="o.company_id.name"/><br/>
+                        <strong>Date:</strong> <span t-field="o.date"/>
+                    </div>
+                    <div class="col-6">
+                        <strong>Responsible:</strong> <span t-field="o.responsible_id.name"/><br/>
+                        <strong>State:</strong> <span t-field="o.state"/><br/>
+                        <strong>Articles:</strong> <span t-field="o.line_count"/>
+                        (<span t-field="o.unset_count"/> undecided)
+                    </div>
+                </div>
+
+                <t t-if="o.unset_count">
+                    <p class="alert alert-warning">
+                        This assessment is incomplete:
+                        <span t-field="o.unset_count"/> articles have not been
+                        assessed. An undecided article is not the same as one
+                        that does not apply.
+                    </p>
+                </t>
+
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Article</th>
+                            <th>Title</th>
+                            <th>Applies</th>
+                            <th>Implemented</th>
+                            <th>Justification / evidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td><span t-field="line.article_ref"/></td>
+                            <td><span t-field="line.article_heading"/></td>
+                            <td>
+                                <t t-if="line.decided">
+                                    <span t-if="line.applicable">Yes</span>
+                                    <span t-else="">No</span>
+                                </t>
+                                <span t-else="" class="text-muted">Undecided</span>
+                            </td>
+                            <td>
+                                <span t-if="line.applicable and line.implemented">Yes</span>
+                                <span t-if="line.applicable and not line.implemented">No</span>
+                            </td>
+                            <td>
+                                <t t-if="line.applicable is False">
+                                    <span t-field="line.justification"/>
+                                </t>
+                                <t t-elif="line.applicable">
+                                    <span t-field="line.evidence"/>
+                                </t>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_applicability">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="gdpr_applicability.report_applicability_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

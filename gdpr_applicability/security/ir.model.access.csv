@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gdpr_applicability_user,gdpr.applicability user,model_gdpr_applicability,base.group_user,1,0,0,0
+access_gdpr_applicability_manager,gdpr.applicability manager,model_gdpr_applicability,group_gdpr_applicability_manager,1,1,1,1
+access_gdpr_application_user,gdpr.application user,model_gdpr_application,base.group_user,1,0,0,0
+access_gdpr_application_manager,gdpr.application manager,model_gdpr_application,group_gdpr_applicability_manager,1,1,1,1

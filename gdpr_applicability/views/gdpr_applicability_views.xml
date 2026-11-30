@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gdpr_applicability_list" model="ir.ui.view">
+        <field name="name">gdpr.applicability.list</field>
+        <field name="model">gdpr.applicability</field>
+        <field name="arch" type="xml">
+            <list string="Applicability Matrices">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="date"/>
+                <field name="responsible_id"/>
+                <field name="line_count"/>
+                <field name="unset_count" decoration-warning="unset_count &gt; 0"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'in_progress'"
+                       decoration-success="state == 'completed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gdpr_applicability_form" model="ir.ui.view">
+        <field name="name">gdpr.applicability.form</field>
+        <field name="model">gdpr.applicability</field>
+        <field name="arch" type="xml">
+            <form string="Applicability Matrix">
+                <header>
+                    <button name="action_start" type="object" string="Start"
+                            invisible="state != 'draft'"/>
+                    <button name="action_complete" type="object"
+                            string="Complete" class="btn-primary"
+                            invisible="state == 'completed'"/>
+                    <button name="action_reset" type="object" string="Reopen"
+                            invisible="state != 'completed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="date"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group>
+                            <field name="line_count"/>
+                            <field name="unset_count"/>
+                            <field name="not_applicable_count"/>
+                            <field name="missing_evidence_count"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="unset_count == 0">
+                        <field name="unset_count" invisible="1"/>
+                        <p>
+                            Articles remain undecided. An undecided row is not
+                            "not applicable" — it is a question nobody has
+                            answered, and the assessment cannot be completed
+                            until it is.
+                        </p>
+                    </div>
+                    <notebook>
+                        <page string="Articles" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom"
+                                      decoration-warning="not decided"
+                                      decoration-muted="applicable == False">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="article_ref"/>
+                                    <field name="article_heading"/>
+                                    <field name="applicable"/>
+                                    <field name="implemented"
+                                           invisible="not applicable"/>
+                                    <field name="justification"
+                                           invisible="applicable != False"/>
+                                    <field name="evidence"
+                                           invisible="not implemented"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gdpr_applicability_search" model="ir.ui.view">
+        <field name="name">gdpr.applicability.search</field>
+        <field name="model">gdpr.applicability</field>
+        <field name="arch" type="xml">
+            <search string="Applicability Matrices">
+                <field name="name"/>
+                <field name="responsible_id"/>
+                <filter name="filter_incomplete" string="Incomplete"
+                        domain="[('unset_count', '&gt;', 0)]"/>
+                <filter name="filter_completed" string="Completed"
+                        domain="[('state', '=', 'completed')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_company" string="Company"
+                            context="{'group_by': 'company_id'}"/>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gdpr_applicability" model="ir.actions.act_window">
+        <field name="name">Applicability Matrix</field>
+        <field name="res_model">gdpr.applicability</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gdpr_applicability_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No assessment yet</p>
+            <p>
+                Art. 5.2 requires you to be able to demonstrate compliance.
+                This matrix is that demonstration: which articles apply, which
+                do not and why, and how each is evidenced. Create one and the
+                rows are seeded from the law corpus.
+            </p>
+        </field>
+    </record>
+</odoo>

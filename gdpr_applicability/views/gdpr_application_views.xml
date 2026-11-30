@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gdpr_application_list" model="ir.ui.view">
+        <field name="name">gdpr.application.list</field>
+        <field name="model">gdpr.application</field>
+        <field name="arch" type="xml">
+            <list string="Article Assessments"
+                  decoration-warning="not decided"
+                  decoration-muted="applicable == False">
+                <field name="applicability_id"/>
+                <field name="article_ref"/>
+                <field name="article_heading"/>
+                <field name="applicable"/>
+                <field name="implemented"/>
+                <field name="justification"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gdpr_application_form" model="ir.ui.view">
+        <field name="name">gdpr.application.form</field>
+        <field name="model">gdpr.application</field>
+        <field name="arch" type="xml">
+            <form string="Article Assessment">
+                <header>
+                    <button name="action_create_action" type="object"
+                            string="Create Action"
+                            invisible="not applicable or implemented"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="article_ref" class="oe_inline" readonly="1"/>
+                            <field name="article_heading" class="oe_inline" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="applicability_id" readonly="1"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="applicable"/>
+                            <field name="implemented" invisible="not applicable"/>
+                        </group>
+                    </group>
+                    <group string="Justification" invisible="applicable != False">
+                        <field name="justification" nolabel="1"
+                               placeholder="Why does this article not apply to us?"/>
+                    </group>
+                    <group string="Evidence" invisible="not implemented">
+                        <field name="evidence" nolabel="1"
+                               placeholder="How is compliance demonstrated?"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gdpr_application_search" model="ir.ui.view">
+        <field name="name">gdpr.application.search</field>
+        <field name="model">gdpr.application</field>
+        <field name="arch" type="xml">
+            <search string="Article Assessments">
+                <field name="article_ref"/>
+                <field name="article_heading"/>
+                <field name="applicability_id"/>
+                <filter name="filter_not_applicable" string="Not Applicable"
+                        domain="[('applicable', '=', False)]"/>
+                <filter name="filter_applicable" string="Applicable"
+                        domain="[('applicable', '=', True)]"/>
+                <filter name="filter_undecided" string="Undecided"
+                        domain="[('decided', '=', False)]"/>
+                <filter name="filter_applicable_no_evidence" string="Applicable, No Evidence"
+                        domain="[('applicable', '=', True), ('evidence', '=', False)]"/>
+                <filter name="filter_not_implemented" string="Not Implemented"
+                        domain="[('applicable', '=', True), ('implemented', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_applicability" string="Assessment"
+                            context="{'group_by': 'applicability_id'}"/>
+                    <filter name="group_applicable" string="Applicable"
+                            context="{'group_by': 'applicable'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gdpr_application" model="ir.actions.act_window">
+        <field name="name">Article Assessments</field>
+        <field name="res_model">gdpr.application</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gdpr_application_search"/>
+    </record>
+</odoo>

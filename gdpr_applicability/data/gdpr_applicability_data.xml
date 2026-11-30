@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- No seeded matrix. A matrix is a decision about THIS organisation,
+             and seeding one would hand a customer a filled-in assessment
+             nobody made. It is created from the menu, and the rows are seeded
+             from the corpus at that moment. -->
+    </data>
+</odoo>

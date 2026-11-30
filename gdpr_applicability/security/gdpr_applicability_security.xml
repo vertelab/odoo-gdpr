@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_gdpr_applicability_manager" model="res.groups">
+        <field name="name">GDPR Applicability Manager</field>
+        <field name="category_id" ref="base.module_category_administration"/>
+        <field name="comment">May create and complete applicability matrices.</field>
+    </record>
+
+    <!-- Per-company visibility. The matrix is an organisational artefact: a
+         user in company A has no business reading company B's assessment. -->
+    <record id="rule_gdpr_applicability_company" model="ir.rule">
+        <field name="name">GDPR applicability: multi-company</field>
+        <field name="model_id" ref="model_gdpr_applicability"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_gdpr_application_company" model="ir.rule">
+        <field name="name">GDPR application: multi-company</field>
+        <field name="model_id" ref="model_gdpr_application"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>

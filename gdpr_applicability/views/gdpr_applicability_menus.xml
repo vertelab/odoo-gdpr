@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_gdpr_applicability_root"
+              name="Applicability"
+              sequence="25"
+              groups="base.group_user"/>
+
+    <menuitem id="menu_gdpr_applicability"
+              parent="menu_gdpr_applicability_root"
+              action="action_gdpr_applicability"
+              sequence="10"/>
+
+    <menuitem id="menu_gdpr_application"
+              parent="menu_gdpr_applicability_root"
+              action="action_gdpr_application"
+              sequence="20"/>
+</odoo>
