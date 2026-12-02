@@ -115,13 +115,8 @@ class GdprInventory(models.Model):
         self.ensure_one()
         self.invalidate_recordset(
             ["acknowledgement_ids", "ack_required_role_ids"])
-        employees = self.env["hr.employee"].search([
-            ("company_id", "in", [self.company_id.id, False]),
-        ])
-        if self.ack_required_role_ids:
-            employees = employees.filtered(
-                lambda e: e.ack_role_ids & self.ack_required_role_ids
-            )
+        employees = self.env["document.ack.role"]._employees_for_roles(
+            self.ack_required_role_ids, self.company_id)
 
         current = self._ack_version_label()
         by_employee = {}
