@@ -56,8 +56,8 @@ class TestGdprInventoryAck(TransactionCase):
     def test_acknowledgement_records_the_basis(self):
         ack = self.Ack.create({
             "employee_id": self.employee.id,
-            "res_model": "gdpr.inventory",
-            "res_id": self.inventory.id,
+            "source": "gdpr.inventory,%s" % self.inventory.id,
+            "state": "done",
         })
         self.assertIn("6.1(f)", ack.version)
         self.assertFalse(ack.is_stale)
@@ -65,8 +65,8 @@ class TestGdprInventoryAck(TransactionCase):
     def test_changing_the_legal_basis_makes_it_stale(self):
         ack = self.Ack.create({
             "employee_id": self.employee.id,
-            "res_model": "gdpr.inventory",
-            "res_id": self.inventory.id,
+            "source": "gdpr.inventory,%s" % self.inventory.id,
+            "state": "done",
         })
         other = self.env["gdpr.lawsection"].create({
             "name": "6.1(a) Samtycke",
@@ -80,8 +80,8 @@ class TestGdprInventoryAck(TransactionCase):
     def test_changing_the_purpose_makes_it_stale(self):
         ack = self.Ack.create({
             "employee_id": self.employee.id,
-            "res_model": "gdpr.inventory",
-            "res_id": self.inventory.id,
+            "source": "gdpr.inventory,%s" % self.inventory.id,
+            "state": "done",
         })
         self.inventory.purpose_limitation = "Något helt annat"
         ack.env.invalidate_all()
@@ -97,8 +97,8 @@ class TestGdprInventoryAck(TransactionCase):
 
         self.Ack.create({
             "employee_id": self.employee.id,
-            "res_model": "gdpr.inventory",
-            "res_id": self.inventory.id,
+            "source": "gdpr.inventory,%s" % self.inventory.id,
+            "state": "done",
         })
         coverage = self.inventory._acknowledgement_coverage()
         self.assertIn(self.employee, coverage["ok"])

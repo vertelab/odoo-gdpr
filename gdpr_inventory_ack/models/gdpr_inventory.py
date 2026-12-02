@@ -36,9 +36,24 @@ class GdprInventory(models.Model):
         help="The staff groups that have to be informed of this processing "
              "activity and the basis it rests on.",
     )
+    # Reference kan inte vara inverse för en One2many — fältet lagrar
+    # "model,id" som en sträng, och ORM:en kräver en kolumn som pekar tillbaka.
+    # En compute med search gör samma sak och tål att målet raderas.
     acknowledgement_ids = fields.One2many(
-        "document.acknowledgement", "res_id", string="Acknowledgements",
+        "document.acknowledgement", string="Acknowledgements",
+        compute="_compute_acknowledgement_ids",
+        search="_search_acknowledgement_ids",
     )
+
+    def _compute_acknowledgement_ids(self):
+        for rec in self:
+            rec.acknowledgement_ids = self.env["document.acknowledgement"].search([
+                ("source", "=", "gdpr.inventory,%s" % rec.id),
+            ])
+
+    def _search_acknowledgement_ids(self, operator, value):
+        return [("source", "=", "gdpr.inventory,%s" % value)]
+
     acknowledgement_count = fields.Integer(
         compute="_compute_acknowledgement_stats",
     )
@@ -75,13 +90,10 @@ class GdprInventory(models.Model):
             "res_model": "document.acknowledgement",
             "view_mode": "list,form",
             "domain": [
-                ("res_model", "=", "gdpr.inventory"),
-                ("res_id", "=", self.id),
+                ("source", "=", "gdpr.inventory,%s" % self.id),
             ],
             "context": {
-                "default_res_model": "gdpr.inventory",
-                "default_res_id": self.id,
-                "default_res_name": self.name,
+                "default_source": "gdpr.inventory,%s" % self.id,
             },
         }
 
@@ -94,9 +106,7 @@ class GdprInventory(models.Model):
             "view_mode": "form",
             "target": "new",
             "context": {
-                "default_res_model": "gdpr.inventory",
-                "default_res_id": self.id,
-                "default_res_name": self.name,
+                "default_source": "gdpr.inventory,%s" % self.id,
             },
         }
 
